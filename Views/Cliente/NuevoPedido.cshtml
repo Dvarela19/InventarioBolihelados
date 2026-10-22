@@ -1,0 +1,217 @@
+﻿@{
+    ViewBag.Title = "Registrar Pedido - Bolihelados Oasis";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    <link href="~/Content/CSS/NuevoPedido.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" />
+    <link rel="icon" type="image/x-icon" href="~/Images/ico-Oasis.ico" />
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <h1>Bolihelados Oasis</h1>
+            <ul id="nav-menu">
+                <li class="@(Request.RawUrl.Contains("Gerente") ? "active" : "")">
+                    <a href="@Url.Action("Gerente", "Gerente")"><i class="fa-solid fa-house"></i> Inicio</a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("NuevoPedido") ? "active" : "")">
+                    <a href="@Url.Action("NuevoPedido", "Cliente")"><i class="fa-solid fa-truck-moving"></i> Pedido</a>
+                </li>
+                <li style="display:flex;align-items:center;">
+                    <button id="btnToggleModo" onclick="toggleModo()" title="Cambiar modo oscuro/claro">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="form-card">
+        <h2><i class="fas fa-clipboard-list"></i> Registrar Pedido</h2>
+
+        <div class="form-group">
+            <label for="cliente">Cliente</label>
+            <select id="cliente">
+                <option value="">Seleccione un cliente</option>
+            </select>
+        </div>
+
+        <div id="productos-container">
+            <div class="producto-item">
+                <label>Producto</label>
+                <select class="producto-select">
+                    <option value="">Seleccione un producto</option>
+                </select>
+                <label>Cantidad (Paquetes)</label>
+                <input type="number" class="cantidad-input" min="1" />
+                <button type="button" class="btn-remove" style="display:none;">❌</button>
+            </div>
+        </div>
+        <br />
+        <button type="button" id="btnAgregarProducto" class="btn-primary">➕ Agregar producto</button>
+        <br /><br />
+        <button class="btn-primary" id="btnGuardarPedido"><i class="fa fa-save"></i> Guardar Pedido</button>
+    </div>
+
+    <div class="card-lista">
+        <h3><i class="fa-solid fa-list"></i> Pedidos Registrados</h3>
+        <table id="tablaPedidos" class="display">
+            <thead>
+                <tr>
+                    <th>Cliente</th>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    @section scripts {
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+        <script>
+            $(document).ready(function () {
+                cargarClientes();
+                cargarProductos($('.producto-select'));
+                cargarPedidos();
+
+                $('#btnAgregarProducto').click(function () {
+                    const nuevo = $('.producto-item').first().clone();
+                    nuevo.find('select').val('');
+                    nuevo.find('input').val('');
+                    nuevo.find('.btn-remove').show().click(function () {
+                        $(this).closest('.producto-item').remove();
+                    });
+                    $('#productos-container').append(nuevo);
+                    cargarProductos(nuevo.find('select'));
+                });
+
+                $('#btnGuardarPedido').click(function () {
+                    const clienteID = $('#cliente').val();
+                    if (!clienteID) {
+                        Swal.fire('Error', 'Debe seleccionar un cliente', 'warning');
+                        return;
+                    }
+
+                    const productos = [];
+                    let hayError = false;
+
+                    $('.producto-item').each(function () {
+                        const producto = $(this).find('.producto-select').val();
+                        const cantidad = parseInt($(this).find('.cantidad-input').val());
+                        if (!producto || isNaN(cantidad) || cantidad <= 0) {
+                            hayError = true;
+                        }
+                        productos.push({ NombreProducto: producto, Cantidad: cantidad });
+                    });
+
+                    if (hayError) {
+                        Swal.fire('Error', 'Complete todos los campos de productos y cantidades correctamente.', 'warning');
+                        return;
+                    }
+
+                    $.ajax({
+                        url: '/Cliente/GuardarPedidoMultiple',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify({
+                            clienteID: clienteID,
+                            productos: productos
+                        }),
+                        success: function (response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Pedido añadido',
+                                    text: response.message
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            } else {
+                                Swal.fire('Error', response.message, 'error');
+                            }
+                        },
+                        error: function () {
+                            Swal.fire('Error', 'Error al enviar el pedido.', 'error');
+                        }
+                    });
+                });
+            });
+
+            function cargarClientes() {
+                $.getJSON('/Cliente/ObtenerClientesPedido', function (data) {
+                    const select = $('#cliente');
+                    select.empty().append('<option value="">Seleccione un cliente</option>');
+                    $.each(data, function (i, cliente) {
+                        select.append(`<option value="${cliente.ClienteID}">${cliente.Nombre}</option>`);
+                    });
+                });
+            }
+
+            function cargarProductos($select) {
+                $.getJSON('/Cliente/ObtenerSabores', function (data) {
+                    $select.empty().append('<option value="">Seleccione un producto</option>');
+                    $.each(data, function (i, sabor) {
+                        $select.append(`<option value="${sabor.Nombre}">${sabor.Nombre}</option>`);
+                    });
+                });
+            }
+
+            function cargarPedidos() {
+                $('#tablaPedidos').DataTable({
+                    destroy: true,
+                    ajax: {
+                        url: '/Cliente/ObtenerPedidos',
+                        dataSrc: ''
+                    },
+                    columns: [
+                        { data: 'NombreCliente' },
+                        { data: 'NombreProducto' },
+                        { data: 'Cantidad' },
+                        {
+                            data: 'Fecha',
+                            render: function (data) {
+                                const fecha = new Date(data);
+                                if (typeof data === 'string' && data.startsWith('/Date(')) {
+                                    var timestamp = parseInt(data.replace(/\/Date\((\d+)\)\//, '$1'));
+                                    var date = new Date(timestamp);
+                                    return date.toLocaleDateString('es-ES');
+                                }
+                            }
+                        },
+                        {
+                            data: 'Estado',
+                            render: function (data) {
+                                if (data === 'Pendiente') {
+                                    return `<span class="estado-pendiente">${data}</span>`;
+                                }
+                                return data;
+                            }
+                        }
+                    ],
+                    language: {
+                        url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
+                    },
+                    searching: false,
+                    paging: false,
+                    lengthChange: false,
+                    info: false
+                });
+            }
+        </script>
+    }
+</body>
+</html>

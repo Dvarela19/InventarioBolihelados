@@ -1,0 +1,92 @@
+﻿@{
+    ViewBag.Title = "Panel de Reportes";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bolihelados Oasis - Panel de Reportes</title>
+    <link rel="stylesheet" href="~/Content/CSS/ReportesEmpleado.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="icon" type="image/x-icon" href="~/Images/ico-Oasis.ico" />
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <h1 style="font-size: 3rem; color: #0066cc; text-align: center; margin: 20px 0; font-family: 'Arial', sans-serif; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);">
+                Bolihelados Oasis
+            </h1>
+
+            <div class="menu-toggle" id="mobile-menu">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <ul id="nav-menu">
+                <li class="@(Request.RawUrl.Contains("Empleado") ? "active" : "")">
+                    <a href="@Url.Action("Empleado", "Empleado")">
+                        <i class="fa-solid fa-house" style="margin-right: 10px;"></i> Inicio
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("EntradaInsumoEmpleado") ? "active" : "")">
+                    <a href="@Url.Action("EntradaInsumoEmpleado", "Home")">
+                        <i class="fa-solid fa-truck-arrow-right" style="margin-right: 10px;"></i> Insumos
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("SaboresEmpleado") ? "active" : "")">
+                    <a href="@Url.Action("SaboresEmpleado", "Home")">
+                        <i class="fa-solid fa-ice-cream" style="margin-right: 10px;"></i> Producto
+                    </a>
+                </li>
+
+                <li class="@(Request.RawUrl.Contains("ClienteEmpleado") ? "active" : "")">
+                    <a href="@Url.Action("ClienteEmpleado", "Cliente")">
+                        <i class="fa-solid fa-users" style="margin-right: 10px;"></i> Cliente
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("NuevoPedidoEmpleado") ? "active" : "")">
+                    <a href="@Url.Action("NuevoPedidoEmpleado", "Cliente")">
+                        <i class="fas fa-truck" style="margin-right: 10px;"></i> Pedido
+                    </a>
+                </li>
+                <li style="display:flex;align-items:center;">
+                    <button id="btnToggleModo" onclick="toggleModo()" title="Cambiar modo oscuro/claro">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </li>
+
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container reportes-wrapper">
+            <h2 class="text-center titulo-panel">📊 Panel de Reportes del Sistema</h2>
+
+            <div class="report-grid grid-3-columns">
+                <a class="report-card" href="@Url.Action("InventarioEmpleado", "Reportes")">
+                    <div class="icon-circle"><i class="fas fa-clipboard-list"></i></div>
+                    <h3>Historial de Inventario</h3>
+                    <p>Registros de insumos y fechas clave.</p>
+                </a>
+
+                <a class="report-card" href="@Url.Action("PaquetesEmpleado", "Reportes")">
+                    <div class="icon-circle"><i class="fas fa-boxes"></i></div>
+                    <h3>Inventario de Paquetes</h3>
+                    <p>Producción y stock de sabores.</p>
+                </a>
+
+                <a class="report-card" href="@Url.Action("InsumosEmpleado", "Reportes")">
+                    <div class="icon-circle"><i class="fas fa-flask"></i></div>
+                    <h3>Entrada de Insumos</h3>
+                    <p>Detalle de insumos y vencimientos.</p>
+                </a>
+            </div>
+
+        </div>
+
+
+    </main>
+</body>
+</html>

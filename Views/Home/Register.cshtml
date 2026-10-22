@@ -1,0 +1,94 @@
+@{
+    ViewBag.Title = "Crear cuenta - Oasis";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="~/Content/CSS/index.css">
+    <link rel="icon" type="image/x-icon" href="~/Images/ico-Oasis.ico" />
+    <title>Crear cuenta - Oasis</title>
+</head>
+<body>
+    <form class="form-container" onsubmit="registerUser(); return false;" autocomplete="off">
+        @Html.AntiForgeryToken()
+        <h1>Crear cuenta</h1>
+
+        <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input type="text" id="nombre" name="nombre" placeholder="Nombre" required>
+        </div>
+
+        <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input type="text" id="apellido" name="apellido" placeholder="Apellido">
+        </div>
+
+        <div class="input-group">
+            <i class="fas fa-envelope"></i>
+            <input type="email" id="correo" name="correo" placeholder="Correo" required>
+        </div>
+
+        <div class="input-group">
+            <i class="fas fa-user-circle"></i>
+            <input type="text" id="usuario" name="usuario" placeholder="Usuario" required>
+        </div>
+
+        <div class="input-group">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="password" name="password" placeholder="Contraseña" required>
+        </div>
+
+        <button type="submit" class="btn">Crear cuenta</button>
+
+        <div style="margin-top:12px; text-align:center;">
+            <a href="@Url.Action("Index", "Home")" class="muted-link">Volver al inicio de sesión</a>
+        </div>
+    </form>
+
+    @section Scripts {
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script>
+            function registerUser() {
+                const nombre = document.getElementById('nombre').value.trim();
+                const apellido = document.getElementById('apellido').value.trim();
+                const correo = document.getElementById('correo').value.trim();
+                const usuario = document.getElementById('usuario').value.trim();
+                const password = document.getElementById('password').value;
+
+                if (!correo || !usuario || !password) {
+                    Swal.fire('Campos incompletos', 'Completa los campos requeridos.', 'warning');
+                    return;
+                }
+
+                const csrfToken = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+                fetch('/Home/Register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-RequestVerificationToken': csrfToken
+                    },
+                    body: JSON.stringify({ nombre, apellido, correo, usuario, password })
+                })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            Swal.fire({ icon: 'success', title: 'Cuenta creada', text: data.message || 'Usuario creado.' })
+                                .then(() => window.location.href = '/Home/Index');
+                        } else {
+                            Swal.fire('Error', data.message || 'No se pudo crear la cuenta.', 'error');
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        Swal.fire('Error', 'Error al crear la cuenta.', 'error');
+                    });
+            }
+        </script>
+    }
+</body>
+</html>

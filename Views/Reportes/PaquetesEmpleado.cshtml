@@ -1,0 +1,306 @@
+﻿@{
+    ViewBag.Title = "InventarioPaquetes";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventario de Paquetes</title>
+
+    <link rel="stylesheet" href="~/Content/CSS/HistorialP.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <style>
+        .dataTables_filter {
+            float: right !important;
+            margin-bottom: 10px;
+        }
+
+        .filter-header select {
+            width: 100%;
+            background: #1e1e1e;
+            color: white;
+            border: 1px solid #444;
+            padding: 3px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="container">
+            <h1 style="font-size: 3rem; color: #0066cc; text-align: center; margin: 20px 0; font-family: 'Arial', sans-serif; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);">
+                Bolihelados Oasis
+            </h1>
+
+            <div class="menu-toggle" id="mobile-menu">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <ul id="nav-menu">
+                <li class="@(Request.RawUrl.Contains("InventarioEmpleado") ? "active" : "")">
+                    <a href="@Url.Action("InventarioEmpleado", "Reportes")">
+                        <i class="fa-solid fa-house" style="margin-right: 10px;"></i> Inventario
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("PaquetesEmpleado") ? "active" : "")">
+                    <a href="@Url.Action("PaquetesEmpleado", "Reportes")">
+                        <i class="fa-solid fa-truck-arrow-right" style="margin-right: 10px;"></i> Historial
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("InsumosEmpleado") ? "active" : "")">
+                    <a href="@Url.Action("InsumosEmpleado", "Reportes")">
+                        <i class="fa-solid fa-truck-arrow-right" style="margin-right: 10px;"></i> Ver Insumos
+                    </a>
+                </li>
+
+                <li>
+                    <a href="@Url.Action("ReportesEmpleado", "Home")">
+                        <i class="fas fa-chart-line"></i> Reportes
+                    </a>
+                </li>
+                <li style="display:flex;align-items:center;">
+                    <button id="btnToggleModo" onclick="toggleModo()" title="Cambiar modo oscuro/claro">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </li>
+
+            </ul>
+        </div>
+    </nav>
+    <br />
+    <main>
+        <div class="card-container">
+
+            <!-- ====================================================== -->
+            <!--  INVENTARIO PAQUETES  -->
+            <!-- ====================================================== -->
+            <div class="card">
+                <h2>Inventario de Paquetes</h2>
+
+                <table class="table table-striped table-bordered text-center" id="tablaInventarioPaquetes">
+                    <thead>
+                        <tr>
+                            <th>Sabor</th>
+                            <th>Paquetes</th>
+                        </tr>
+
+                        <tr class="filter-header">
+                            <th><select id="i0"></select></th>
+                            <th><select id="i1"></select></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <div class="botones-descarga">
+                    <button id="btnDescargarExcelInv" class="btn btn-success btn-icon"><i class="fa-solid fa-file-excel"></i></button>
+                    <button id="btnDescargarPDFInv" class="btn btn-danger btn-icon"><i class="fa-solid fa-file-pdf"></i></button>
+                </div>
+            </div>
+
+            <!-- ====================================================== -->
+            <!-- HISTORIAL DE ENTREGAS -->
+            <!-- ====================================================== -->
+            <div class="card mt-5">
+                <h2>Historial de Entregas</h2>
+
+                <table class="table table-striped table-bordered text-center" id="tablaEntregas">
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Paquete</th>
+                            <th>Sabor</th>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Estado</th>
+                        </tr>
+
+                        <tr class="filter-header">
+                            <th><select id="e0"></select></th>
+                            <th><select id="e1"></select></th>
+                            <th><select id="e2"></select></th>
+                            <th><select id="e3"></select></th>
+                            <th><select id="e4"></select></th>
+                            <th><select id="e5"></select></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <div class="botones-descarga">
+                    <button id="btnDescargarExcelEnt" class="btn btn-success btn-icon"><i class="fa-solid fa-file-excel"></i></button>
+                    <button id="btnDescargarPDFEnt" class="btn btn-danger btn-icon"><i class="fa-solid fa-file-pdf"></i></button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+
+    <!-- ====================================================== -->
+    <!--   SCRIPTS  -->
+    <!-- ====================================================== -->
+
+    @section scripts {
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+
+        <script>
+
+            $(document).ready(function () {
+                cargarInventarioPaquetes();
+                cargarEntregas();
+            });
+
+            /* ============================================================
+               FUNCIÓN GENERAL PARA ACTIVAR MULTIFILTRO (CASCADA estilo SharePoint)
+               - Las opciones de cada select se actualizan según las filas actualmente filtradas.
+               - Mantiene la selección si aún está disponible.
+            ============================================================ */
+            function activarFiltros(idTabla, prefijo) {
+
+                // Si ya existe DataTable, destrúyelo para re-inicializar correctamente
+                if ($.fn.DataTable.isDataTable('#' + idTabla)) {
+                    $('#' + idTabla).DataTable().destroy();
+                    // Limpia selects previos (por si quedan)
+                    $('#' + idTabla + ' thead .filter-header select').empty();
+                }
+
+                let tabla = $("#" + idTabla).DataTable({
+                    orderCellsTop: true,
+                    fixedHeader: true,
+                    pageLength: 25,
+                    lengthChange: false,
+                    paging: true,
+                    responsive: true,
+                    language: { url: "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json" }
+                });
+
+                // Helper para escapar valores en regex
+                function escapeRegex(str) {
+                    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                }
+
+                // Crear selects iniciales con todos los valores disponibles
+                tabla.columns().every(function (index) {
+                    let col = this;
+                    let select = $("#" + prefijo + index);
+
+                    select.empty().append($('<option>').val('').text('Todos'));
+
+                    // Tomamos todos los valores de la columna (datos cargados en la tabla)
+                    let values = col.data().toArray().filter(function (d) { return d != null && d !== ""; });
+                    values = Array.from(new Set(values)).sort();
+                    values.forEach(function (v) {
+                        select.append($('<option>').val(v).text(v));
+                    });
+
+                    // Al cambiar un select aplicamos búsqueda exacta en esa columna
+                    select.on("change", function () {
+                        let val = $(this).val();
+                        if (!val) {
+                            col.search('').draw();
+                        } else {
+                            col.search('^' + escapeRegex(val) + '$', true, false).draw();
+                        }
+                    });
+                });
+
+                // Al dibujar la tabla (por ejemplo tras aplicar un filtro) reconstruimos
+                // las opciones de cada select basadas en las filas actualmente visibles (search applied),
+                // preservando la selección si aún existe.
+                tabla.on('draw', function () {
+                    // nodos de las filas visibles
+                    let rows = tabla.rows({ search: 'applied' }).nodes().toArray();
+
+                    tabla.columns().every(function (index) {
+                        let select = $("#" + prefijo + index);
+                        let current = select.val();
+
+                        // Construir conjunto de valores a partir de las filas visibles
+                        let optionsSet = new Set();
+                        rows.forEach(function (row) {
+                            let text = $(row).find('td').eq(index).text().trim();
+                            if (text !== '') optionsSet.add(text);
+                        });
+
+                        // Reconstruir opciones
+                        select.empty().append($('<option>').val('').text('Todos'));
+                        Array.from(optionsSet).sort().forEach(function (v) {
+                            select.append($('<option>').val(v).text(v));
+                        });
+
+                        // Restaurar selección solo si sigue disponible
+                        if (current && optionsSet.has(current)) {
+                            select.val(current);
+                        } else {
+                            // Si la selección previa ya no existe, quitamos el filtro para esa columna
+                            if (current && !optionsSet.has(current)) {
+                                select.val('');
+                                // Nota: no llamamos a .change() aquí para evitar bucles; la columna ya está filtrada porque el draw ocurrió por la acción que eliminó esa opción.
+                            }
+                        }
+                    });
+                });
+
+                // Fuerza un primer draw para sincronizar los selects con la visualización actual
+                tabla.draw();
+            }
+
+            /* ============================================================
+               CARGAR INVENTARIO PAQUETES
+            ============================================================ */
+            function cargarInventarioPaquetes() {
+                $.get('/Reportes/ObtenerInventarioPaquetes', function (data) {
+
+                    let html = "";
+                    data.forEach(i => {
+                        html += `
+                                        <tr>
+                                            <td>${i.Sabor}</td>
+                                            <td>${i.Paquetes}</td>
+                                        </tr>`;
+                    });
+
+                    $("#tablaInventarioPaquetes tbody").html(html);
+
+                    activarFiltros("tablaInventarioPaquetes", "i");
+                });
+            }
+
+            /* ============================================================
+               CARGAR ENTREGAS
+            ============================================================ */
+            function cargarEntregas() {
+                $.get('/Reportes/ObtenerEntregas', function (data) {
+
+                    let html = "";
+                    data.forEach(i => {
+                        html += `
+                                        <tr>
+                                            <td>${i.NombreCliente}</td>
+                                            <td>${i.Paquete}</td>
+                                            <td>${i.Sabor}</td>
+                                            <td>${moment(i.Fecha).format("DD/MM/YYYY")}</td>
+                                            <td>${i.Hora}</td>
+                                            <td>${i.EstadoCliente}</td>
+                                        </tr>`;
+                    });
+
+                    $("#tablaEntregas tbody").html(html);
+
+                    activarFiltros("tablaEntregas", "e");
+                });
+            }
+
+        </script>
+    }
+
+</body>
+</html>

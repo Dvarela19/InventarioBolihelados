@@ -1,0 +1,286 @@
+﻿@{
+    ViewBag.Title = "HistorialInsumos";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolihelados Oasis</title>
+
+    <link rel="stylesheet" href="~/Content/CSS/InventarioH.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <h1 style="font-size: 3rem; color: #0066cc; text-align: center; margin: 20px 0;">
+                Bolihelados Oasis
+            </h1>
+
+            <ul id="nav-menu">
+                <li class="@(Request.RawUrl.Contains("InventarioEmpleado") ? "active" : "")">
+                    <a href="@Url.Action("InventarioEmpleado", "Reportes")">
+                        <i class="fa-solid fa-house" style="margin-right: 10px;"></i> Inventario
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("PaquetesEmpleado") ? "active" : "")">
+                    <a href="@Url.Action("PaquetesEmpleado", "Reportes")">
+                        <i class="fa-solid fa-truck-arrow-right" style="margin-right: 10px;"></i> Historial
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("InsumosEmpleado") ? "active" : "")">
+                    <a href="@Url.Action("InsumosEmpleado", "Reportes")">
+                        <i class="fa-solid fa-truck-arrow-right" style="margin-right: 10px;"></i> Ver Insumos
+                    </a>
+                </li>
+
+                <li>
+                    <a href="@Url.Action("ReportesEmpleado", "Home")">
+                        <i class="fas fa-chart-line"></i> Reportes
+                    </a>
+                </li>
+                <li style="display:flex;align-items:center;">
+                    <button id="btnToggleModo" onclick="toggleModo()" title="Cambiar modo oscuro/claro">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </li>
+
+            </ul>
+        </div>
+    </nav>
+    <main>
+        <div class="card-container">
+            <div class="card">
+                <h2 style="text-align:center; margin-top: 20px;">Historial de Insumos (Actuales)</h2>
+
+                <!-- Tabla -->
+                <div class="table-responsive mt-4">
+                    <table id="tablaHistorialInsumo" class="table table-bordered table-striped tabla-historial">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Cantidad</th>
+                                <th>Unidad</th>
+                                <th>Fecha de Ingreso</th>
+                                <th>Fecha de Vencimiento</th>
+                            </tr>
+
+                            <!-- FILTROS -->
+                            <tr class="filter-header">
+                                <th><select id="i0"></select></th>
+                                <th><select id="i1"></select></th>
+                                <th><select id="i2"></select></th>
+                                <th><select id="i3"></select></th>
+                                <th><select id="i4"></select></th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+
+                </div>
+
+                <!-- Botones descarga -->
+                <div class="botones-descarga2">
+                    <button id="btnDescargarExcel2" class="btn btn-success btn-icon" title="Descargar Excel">
+                        <i class="fa-solid fa-file-excel"></i>
+                    </button>
+                    <button id="btnDescargarPDF2" class="btn btn-danger btn-icon" title="Descargar PDF">
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    @section scripts {
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+        <!-- MOMENT.JS -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/locale/es.min.js"></script>
+        <script>
+            $(document).ready(function () {
+                cargarHistorialInsumo();
+            });
+
+            /* ============================================================
+               FUNCIÓN GENERAL PARA ACTIVAR MULTIFILTROS (CASCADA estilo SharePoint)
+               - Las opciones de cada select se actualizan según las filas actualmente visibles.
+               - Mantiene la selección si aún está disponible.
+            ============================================================ */
+            function activarFiltrosTablaInsumo() {
+
+                // Si ya existe DataTable, destrúyelo para re-inicializar correctamente
+                if ($.fn.DataTable.isDataTable('#tablaHistorialInsumo')) {
+                    $('#tablaHistorialInsumo').DataTable().destroy();
+                    // Limpia selects previos
+                    $('#tablaHistorialInsumo thead .filter-header select').empty();
+                }
+
+                let tabla = $("#tablaHistorialInsumo").DataTable({
+                    orderCellsTop: true,
+                    fixedHeader: true,
+                    pageLength: 25,
+                    lengthChange: false,
+                    paging: true,
+                    responsive: true,
+                    language: {
+                        url: "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+                    }
+                });
+
+                // escape regex helper
+                function escapeRegex(str) {
+                    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                }
+
+                // Inicializar selects y enlazar evento change para cada columna
+                tabla.columns().every(function (index) {
+                    let col = this;
+                    let select = $("#i" + index);
+
+                    // Población inicial a partir de todos los datos de la columna
+                    select.empty().append($('<option>').val('').text('Todos'));
+                    let values = col.data().toArray().filter(function (d) { return d != null && d !== ""; });
+                    values = Array.from(new Set(values)).sort();
+                    values.forEach(function (v) {
+                        select.append($('<option>').val(v).text(v));
+                    });
+
+                    // Binding: búsqueda exacta al cambiar el select
+                    select.off('change.myFilter').on('change.myFilter', function () {
+                        let val = $(this).val();
+                        if (!val) {
+                            col.search('').draw();
+                        } else {
+                            col.search('^' + escapeRegex(val) + '$', true, false).draw();
+                        }
+                    });
+                });
+
+                // Al dibujar la tabla (tras filtros) reconstruimos las opciones de cada select
+                tabla.on('draw', function () {
+                    // filas visibles según filtros aplicados
+                    let rows = tabla.rows({ search: 'applied' }).nodes().toArray();
+
+                    tabla.columns().every(function (index) {
+                        let col = this;
+                        let select = $("#i" + index);
+                        let current = select.val();
+
+                        // construir conjunto de opciones basado en filas visibles
+                        let optionsSet = new Set();
+                        rows.forEach(function (row) {
+                            let text = $(row).find('td').eq(index).text().trim();
+                            if (text !== '') optionsSet.add(text);
+                        });
+
+                        // Reconstruir opciones manteniendo 'Todos' al inicio
+                        select.empty().append($('<option>').val('').text('Todos'));
+                        Array.from(optionsSet).sort().forEach(function (v) {
+                            select.append($('<option>').val(v).text(v));
+                        });
+
+                        // Restaurar selección si sigue disponible
+                        if (current && optionsSet.has(current)) {
+                            select.val(current);
+                        } else {
+                            // Si la selección previa ya no existe, dejar en 'Todos' (no se fuerza búsqueda aquí para evitar bucles)
+                            if (current && !optionsSet.has(current)) {
+                                select.val('');
+                            }
+                        }
+                    });
+                });
+
+                // Fuerza un primer draw para sincronizar selects con la tabla
+                tabla.draw();
+            }
+
+            /* =======================================
+               OBTENER FILAS FILTRADAS
+            ======================================= */
+            function obtenerFilasFiltradasInsumo() {
+                let tabla = $("#tablaHistorialInsumo").DataTable();
+                return tabla.rows({ search: 'applied' }).data().toArray();
+            }
+
+            /* =======================================
+               CARGAR DATOS
+            ======================================= */
+            function cargarHistorialInsumo() {
+                $.ajax({
+                    url: '@Url.Action("ObtenerHistorialInsumo", "Reportes")',
+                    success: function (data) {
+
+                        let html = "";
+                        data.forEach(item => {
+                            html += `
+                                <tr>
+                                    <td>${item.Nombre}</td>
+                                    <td>${item.Cantidad}</td>
+                                    <td>${item.Unidad}</td>
+                                   <td>${item.FechaIngreso ? moment(item.FechaIngreso).format("DD/MM/YYYY HH:mm") : ""}</td>
+                                    <td>${item.FechaVencimiento ? moment(item.FechaVencimiento).format("DD/MM/YYYY") : ""}</td>
+                                </tr>`;
+                        });
+
+                        $("#tablaHistorialInsumo tbody").html(html);
+
+                        activarFiltrosTablaInsumo();
+                    }
+                });
+            }
+
+            /* =======================================
+               DESCARGA EXCEL FILTRADO
+            ======================================= */
+            $("#btnDescargarExcel2").click(function () {
+                let filas = obtenerFilasFiltradasInsumo();
+
+                $.ajax({
+                    url: '@Url.Action("DescargarHistorialInsumoExcelFiltrado", "Reportes")',
+                    type: 'POST',
+                    data: JSON.stringify(filas),
+                    contentType: "application/json",
+                    xhrFields: { responseType: 'blob' },
+                    success: function (blob) {
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = "Historial_Insumos_" + new Date().toLocaleDateString().replace(/\//g, "-") + ".xlsx";
+                        a.click();
+                    }
+                });
+            });
+
+            /* =======================================
+               DESCARGA PDF FILTRADO
+            ======================================= */
+            $("#btnDescargarPDF2").click(function () {
+                let filas = obtenerFilasFiltradasInsumo();
+
+                $.ajax({
+                    url: '@Url.Action("DescargarHistorialInsumoPDFFiltrado", "Reportes")',
+                    type: 'POST',
+                    data: JSON.stringify(filas),
+                    contentType: "application/json",
+                    xhrFields: { responseType: 'blob' },
+                    success: function (blob) {
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = "Historial_Insumos_" + new Date().toLocaleDateString().replace(/\//g, "-") + ".pdf";
+                        a.click();
+                    }
+                });
+            });
+        </script>
+    }
+</body>
+</html>
+

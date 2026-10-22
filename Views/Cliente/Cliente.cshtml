@@ -1,0 +1,230 @@
+﻿@{
+    ViewBag.Title = "Gestión de Clientes - Bolihelados Oasis";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title</title>
+    <link href="~/Content/CSS/Cliente.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" />
+    <style>
+        body.dark-mode .dataTables_wrapper { color: #e3e3e3; }
+        body.dark-mode .dataTables_filter input,
+        body.dark-mode .dataTables_length select {
+            background: #2d3748; color: #e3e3e3; border: 1px solid #4a5568; border-radius: 4px; padding: 4px 8px;
+        }
+        body.dark-mode .dataTables_paginate .paginate_button { color: #90caf9 !important; }
+        body.dark-mode .dataTables_paginate .paginate_button.current,
+        body.dark-mode .dataTables_paginate .paginate_button.current:hover {
+            background: #1976d2 !important; color: #fff !important; border-color: #1976d2 !important;
+        }
+        body.dark-mode .dataTables_paginate .paginate_button:hover {
+            background: #263238 !important; color: #fff !important;
+        }
+        body.dark-mode .dataTables_info { color: #b0bec5; }
+    </style>
+    <link rel="icon" type="image/x-icon" href="~/Images/ico-Oasis.ico" />
+</head>
+<body>
+    <nav>
+        <div class="container">
+
+            <h1 style="font-size: 3rem; color: #0066cc; text-align: center; margin: 20px 0; font-family: 'Arial', sans-serif; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);">Bolihelados Oasis</h1>
+
+            <div class="menu-toggle" id="mobile-menu">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <ul id="nav-menu">
+                <li class="@(Request.RawUrl.Contains("Gerente") ? "active" : "")">
+                    <a href="@Url.Action("Gerente", "Gerente")">
+                        <i class="fa-solid fa-house" style="margin-right: 10px;"></i> Inicio
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("Insumos") ? "active" : "")">
+                    <a href="@Url.Action("EntradaInsumos", "Home")">
+                        <i class="fa-solid fa-truck-arrow-right" style="margin-right: 10px;"></i> Insumos
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("Sabores") ? "active" : "")">
+                    <a href="@Url.Action("Sabores", "Home")">
+                        <i class="fa-solid fa-ice-cream" style="margin-right: 10px;"></i> Producto
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("Cliente") ? "active" : "")">
+                    <a href="@Url.Action("Cliente", "Cliente")">
+                        <i class="fa-solid fa-users" style="margin-right: 10px;"></i> Cliente
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("Pedidos") ? "active" : "")">
+                    <a href="@Url.Action("NuevoPedido", "Cliente")">
+                        <i class="fas fa-truck" style="margin-right: 10px;"></i>Pedidos
+                    </a>
+                </li>
+                <li style="display:flex;align-items:center;">
+                    <button id="btnToggleModo" onclick="toggleModo()" title="Cambiar modo oscuro/claro">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </li>
+
+            </ul>
+        </div>
+    </nav>
+
+    <main class="page-container">
+        <br />
+        <!-- FORMULARIO -->
+        <div class="form-card">
+            <h2><i class="fa-solid fa-user-plus"></i> Agregar Cliente</h2>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nombre del Cliente</label>
+                    <input type="text" id="nombre" autocomplete="off" />
+                </div>
+
+                <div class="form-group">
+                    <label>Teléfono</label>
+                    <input type="text" id="telefono" autocomplete="off" />
+                </div>
+
+                <div class="form-group">
+                    <label>Provincia</label>
+                    <select id="provincia"></select>
+                </div>
+            </div>
+
+            <!-- botón colocado de forma clara y alineada a la izquierda -->
+            <div class="form-actions" style="margin-top:12px; display:flex; justify-content:flex-start;">
+                <button class="btn-primary" id="btnGuardarCliente" type="button">
+                    <i class="fa fa-save"></i> Guardar Cliente
+                </button>
+            </div>
+        </div>
+        <br />
+        <div class="card-lista">
+            <h3><i class="fa-solid fa-users"></i> Lista de Clientes</h3>
+
+            <table id="tablaClientes" class="display">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Teléfono</th>
+                        <th>Provincia</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- ================= SCRIPTS ================= -->
+    @section scripts {
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+        <script>
+            $(document).ready(function () {
+                cargarProvincias();
+                cargarClientes();
+
+                // Guardar cliente
+                $('#btnGuardarCliente').click(function () {
+                    const nombre = $('#nombre').val().trim().toUpperCase();
+                    const telefono = $('#telefono').val().trim();
+                    const provincia = $('#provincia').val();
+
+                    if (!nombre || !telefono || !provincia) {
+                        Swal.fire('Campos obligatorios', 'Por favor complete todos los campos.', 'warning');
+                        return;
+                    }
+
+                    $.ajax({
+                        url: '/Cliente/AgregarCliente',
+                        type: 'POST',
+                        data: {
+                            nombre: nombre,
+                            telefono: telefono,
+                            provincia: provincia
+                        },
+                        success: function (response) {
+                            if (response.success) {
+                                Swal.fire('¡Guardado!', response.message, 'success');
+                                $('#nombre').val('');
+                                $('#telefono').val('');
+                                $('#provincia').val('');
+                                cargarClientes();
+                            } else {
+                                Swal.fire('Error', response.message, 'error');
+                            }
+                        },
+                        error: function () {
+                            Swal.fire('Error', 'Error al comunicarse con el servidor.', 'error');
+                        }
+                    });
+                });
+            });
+
+            // ================= PROVINCIAS =================
+            function cargarProvincias() {
+                $.ajax({
+                    url: '/Cliente/ObtenerProvincias',
+                    method: 'GET',
+                    success: function (data) {
+                        const $select = $('#provincia');
+                        $select.empty();
+                        $select.append('<option value="">Seleccione una provincia</option>');
+
+                        $.each(data, function (i, provincia) {
+                            $select.append(`<option value="${provincia.Provincia}">${provincia.Provincia}</option>`);
+                        });
+                    },
+                    error: function () {
+                        Swal.fire('Error', 'No se pudieron cargar las provincias.', 'error');
+                    }
+                });
+            }
+
+            // ================= CLIENTES =================
+            function cargarClientes() {
+                $.ajax({
+                    url: '/Cliente/ObtenerClientes',
+                    method: 'GET',
+                    success: function (data) {
+                        if ($.fn.DataTable.isDataTable('#tablaClientes'))
+                            $('#tablaClientes').DataTable().destroy();
+
+                        const $tbody = $('#tablaClientes tbody');
+                        $tbody.empty();
+
+                        if (data && data.length > 0) {
+                            data.forEach(function (cliente) {
+                                $tbody.append(`<tr>
+                                    <td>${cliente.Nombre}</td>
+                                    <td>${cliente.Telefono}</td>
+                                    <td>${cliente.Provincia}</td>
+                                </tr>`);
+                            });
+                        }
+
+                        $('#tablaClientes').DataTable({
+                            language: { url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json' },
+                            pageLength: 10,
+                            order: [[0, 'asc']]
+                        });
+                    },
+                    error: function () {
+                        $('#tablaClientes tbody').html('<tr><td colspan="3" style="text-align:center;">Error al cargar los datos</td></tr>');
+                    }
+                });
+            }
+        </script>
+    }
+</body>
+</html>

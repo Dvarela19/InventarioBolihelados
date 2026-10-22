@@ -1,0 +1,525 @@
+﻿/* Estilos Generales */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #dff0ff;
+    margin: 0;
+    padding: 0;
+}
+
+/* Navbar */
+nav {
+    background-color: #b3d9ff;
+    padding: 1rem 0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+}
+
+    nav .container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 100%;
+        padding: 0 20px;
+        position: relative;
+    }
+
+    nav h1 {
+        color: #0066cc;
+        margin: 0;
+        margin-right: 200px;
+        font-size: 3rem;
+        text-align: center;
+        font-family: 'Arial', sans-serif;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    nav ul {
+        list-style-type: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        justify-content: flex-end;
+        transition: all 0.3s ease;
+    }
+
+        nav ul li {
+            margin-left: 2rem;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+            nav ul li a {
+                color: #0066cc;
+                text-decoration: none;
+                font-weight: bold;
+                display: flex;
+                align-items: center;
+                font-size: 1.5rem;
+                line-height: 2rem;
+                transition: color 0.3s ease-in-out;
+                padding-right: 120px;
+            }
+
+                nav ul li a i {
+                    margin-right: 10px;
+                    font-size: 1.5rem;
+                }
+
+            nav ul li.active {
+                background-color: #0056b3;
+            }
+
+                nav ul li.active a {
+                    color: #ffffff;
+                }
+
+/* Menú Hamburguesa */
+.menu-toggle {
+    display: none;
+    cursor: pointer;
+    font-size: 2rem;
+    color: #0066cc;
+    padding: 10px;
+}
+
+/* Contenido Principal */
+main {
+    margin-top: 175px;
+    padding: 2rem 5%;
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+    main > h2 {
+        margin-bottom: 40px;
+    }
+
+/* Cards */
+.card.form-card,
+.card.table-card {
+    width: 98%;
+    max-width: 1100px;
+    margin: 40px auto 0 auto;
+    padding: 40px 32px;
+    box-sizing: border-box;
+}
+
+.card.form-card {
+    margin-bottom: 40px; /* Espacio entre el formulario y la tabla */
+}
+.card:hover {
+    box-shadow: 0 0 20px rgba(0, 123, 255, 0.6);
+    transform: scale(1.01);
+}
+
+.card.table-card {
+    margin-top: 50px;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 30px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    transition: all 0.3s ease-in-out;
+    margin: 20px auto;
+    max-width: 1200px;
+}
+
+/* Títulos */
+h3 {
+    font-size: 2rem;
+    color: #0066cc;
+    text-align: center;
+    margin: 1rem 0;
+    font-family: 'Arial', sans-serif;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Formularios */
+.form-container {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    margin-top: 20px;
+}
+
+.form-row {
+    display: flex;
+    gap: 25px;
+    margin-bottom: 15px;
+}
+
+    .form-row .form-group {
+        flex: 1;
+        min-width: 0;
+    }
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 1.05rem;
+    color: #90caf9;
+    font-weight: bold;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 1rem;
+    border: 1px solid #3399ff;
+    border-radius: 5px;
+    background-color: #232b36;
+    color: #e3e3e3;
+    box-sizing: border-box;
+}
+
+    .form-control select {
+        height: 45px;
+    }
+
+.full-width {
+    grid-column: span 2;
+}
+
+/* Botones */
+button, .btn-primary {
+    width: 220px;
+    padding: 12px;
+    margin: 0 auto;
+    background-color: #3399ff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    display: block;
+}
+
+    .btn-primary:hover {
+        background-color: #1976d2;
+    }
+
+/* Tabla de Insumos */
+.table-insumos {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    background: #f8fbff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    font-size: 1.05rem;
+}
+
+    .table-insumos caption {
+        caption-side: top;
+        font-size: 1.2rem;
+        color: #0066cc;
+        font-weight: bold;
+        padding: 10px 0;
+        background: #e6f2ff;
+        border-bottom: 2px solid #b3d9ff;
+    }
+
+    .table-insumos th, .table-insumos td {
+        padding: 12px 14px;
+        text-align: center;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .table-insumos th {
+        background: #e6f2ff;
+        color: #0066cc;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+
+    .table-insumos tr:nth-child(even) {
+        background: #f2f8fd;
+    }
+
+    .table-insumos tr:hover {
+        background: #d0eaff;
+        transition: background 0.2s;
+    }
+
+    .table-insumos tr:last-child td {
+        border-bottom: none;
+    }
+
+/* Fila de insumo próximo a vencer */
+.tr-vencimiento-proximo {
+    background-color: #fff3cd !important;
+    color: #856404;
+    font-weight: bold;
+}
+
+/* Pie de tabla opcional */
+.table-insumos tfoot td {
+    background: #e6f2ff;
+    color: #0066cc;
+    font-weight: bold;
+    border-top: 2px solid #b3d9ff;
+    text-align: right;
+    padding-right: 20px;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .card {
+        width: 95%;
+    }
+
+        .card.form-card,
+        .card.table-card {
+            max-width: 98vw;
+        }
+}
+
+@media (max-width: 992px) {
+    .card.form-card,
+    .card.table-card {
+        width: 100vw;
+        max-width: 100vw;
+        margin: 0;
+        border-radius: 0;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    nav ul {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background-color: #b3d9ff;
+        flex-direction: column;
+        align-items: center;
+        padding: 1rem 0;
+        max-height: 0;
+        overflow: hidden;
+    }
+
+        nav ul.open {
+            max-height: 500px;
+            border-top: 1px solid #0066cc;
+        }
+
+        nav ul li {
+            margin: 0.5rem 0;
+            width: 90%;
+            text-align: center;
+            padding: 10px 0;
+        }
+
+            nav ul li a {
+                justify-content: center;
+                padding: 15px;
+                font-size: 1.5rem;
+                padding-right: 0;
+            }
+
+    .card.form-card,
+    .card.table-card {
+        width: 1520px;
+        max-width: 2000px;
+        margin: 40px auto 0 auto;
+        padding: 40px 32px;
+        box-sizing: border-box;
+    }
+}
+
+@media (max-width: 900px) {
+    .form-row {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .btn-primary {
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    nav h1 {
+        font-size: 1.8rem;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .form-container {
+        max-width: 100vw;
+        padding: 0 5px;
+    }
+}
+
+/* Estilos adicionales específicos */
+.order-items {
+    margin: 1rem 0;
+    padding: 1rem;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+}
+
+.logout-link {
+    color: #0066cc;
+    font-size: 1.5rem;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    border-radius: 5px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+    .logout-link:hover {
+        background-color: #d1e7ff;
+        color: #004085;
+    }
+
+.logout-icon {
+    color: #d33;
+    font-size: 1.5rem;
+    transition: color 0.3s ease;
+}
+
+    .logout-icon:hover {
+        color: #ff0000;
+    }
+
+.insumos-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+    .insumos-header h2 {
+        font-size: 28px;
+        color: #ffffff;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    }
+
+    .insumos-header i {
+        margin-right: 10px;
+        color: #00d1ff;
+    }
+
+/* Modo oscuro */
+body.dark-mode {
+    background-color: #181c24;
+}
+
+    body.dark-mode nav {
+        background-color: #232b36;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+
+        body.dark-mode nav h1 {
+            color: #90caf9;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+        }
+
+        body.dark-mode nav ul li a {
+            color: #90caf9;
+        }
+
+        body.dark-mode nav ul li.active {
+            background-color: #1976d2;
+        }
+
+            body.dark-mode nav ul li.active a {
+                color: #fff;
+            }
+
+    body.dark-mode main {
+        background: transparent;
+    }
+
+    body.dark-mode h2,
+    body.dark-mode h3,
+    body.dark-mode label {
+        color: #90caf9;
+    }
+
+    body.dark-mode .card,
+    body.dark-mode .form-container,
+    body.dark-mode .table-card {
+        background-color: #232b36;
+        color: #e3e3e3;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+
+    body.dark-mode input,
+    body.dark-mode select {
+        background-color: #232b36;
+        color: #e3e3e3;
+        border: 1px solid #3399ff;
+    }
+
+    body.dark-mode .btn-primary {
+        background-color: #3399ff;
+        color: #fff;
+    }
+
+        body.dark-mode .btn-primary:hover {
+            background-color: #1976d2;
+        }
+
+    body.dark-mode table th {
+        background-color: #1976d2;
+        color: #fff;
+    }
+
+    body.dark-mode tr:nth-child(even) {
+        background-color: #232b36;
+    }
+
+    body.dark-mode tr:hover {
+        background-color: #263238;
+    }
+
+    body.dark-mode .table-insumos th,
+    body.dark-mode .table-insumos td {
+        color: #e3e3e3 !important;
+    }
+
+    body.dark-mode .table-insumos th {
+        background-color: #1976d2 !important;
+        color: #fff !important;
+    }
+
+    body.dark-mode .table-insumos td {
+        background-color: #26324a !important;
+        color: #e3e3e3 !important;
+    }
+
+    body.dark-mode .table-insumos tr:nth-child(even) td {
+        background-color: #2d3a5a !important;
+    }
+
+    body.dark-mode .table-insumos tr:hover td {
+        background-color: #394867 !important;
+        color: #fff !important;
+    }
+
+    /* Para la fila de insumo próximo a vencer */
+    body.dark-mode .table-insumos .tr-vencimiento-proximo td {
+        background-color: #ffe082 !important;
+        color: #6d4c00 !important;
+        font-weight: bold;
+    }

@@ -1,0 +1,425 @@
+﻿@{
+    ViewBag.Title = "Gestión de Insumos - Bolihelados Oasis";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insumos</title>
+    <link rel="stylesheet" href="~/Content/CSS/Insumos.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.4/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <style>
+        body.dark-mode .dataTables_wrapper { color: #e3e3e3; }
+        body.dark-mode .dataTables_filter input,
+        body.dark-mode .dataTables_length select {
+            background: #2d3748; color: #e3e3e3; border: 1px solid #4a5568; border-radius: 4px; padding: 4px 8px;
+        }
+        body.dark-mode .dataTables_paginate .paginate_button { color: #90caf9 !important; }
+        body.dark-mode .dataTables_paginate .paginate_button.current,
+        body.dark-mode .dataTables_paginate .paginate_button.current:hover {
+            background: #1976d2 !important; color: #fff !important; border-color: #1976d2 !important;
+        }
+        body.dark-mode .dataTables_paginate .paginate_button:hover {
+            background: #263238 !important; color: #fff !important;
+        }
+        body.dark-mode .dataTables_info { color: #b0bec5; }
+    </style>
+    <link rel="icon" type="image/x-icon" href="~/Images/ico-Oasis.ico" />
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <h1>Bolihelados Oasis</h1>
+            <div class="menu-toggle" id="mobile-menu">
+                <i class="fas fa-bars"></i>
+            </div>
+            <ul id="nav-menu">
+                <li class="@(Request.RawUrl.Contains("Gerente") ? "active" : "")">
+                    <a href="@Url.Action("Gerente", "Gerente")">
+                        <i class="fa-solid fa-house" style="margin-right: 10px;"></i> Inicio
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("Insumos") ? "active" : "")">
+                    <a href="@Url.Action("EntradaInsumos", "Home")">
+                        <i class="fa-solid fa-truck-arrow-right" style="margin-right: 10px;"></i> Insumos
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("Sabores") ? "active" : "")">
+                    <a href="@Url.Action("Sabores", "Home")">
+                        <i class="fa-solid fa-ice-cream" style="margin-right: 10px;"></i> Producto
+                    </a>
+                </li>
+
+                <li class="@(Request.RawUrl.Contains("Cliente") ? "active" : "")">
+                    <a href="@Url.Action("Cliente", "Cliente")">
+                        <i class="fa-solid fa-users" style="margin-right: 10px;"></i> Cliente
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("Pedidos") ? "active" : "")">
+                    <a href="@Url.Action("NuevoPedido", "Cliente")">
+                        <i class="fas fa-truck" style="margin-right: 10px;"></i>Pedidos
+                    </a>
+                </li>
+                <li style="display:flex;align-items:center;">
+                    <button id="btnToggleModo" onclick="toggleModo()" title="Cambiar modo oscuro/claro">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </li>
+
+            </ul>
+        </div>
+    </nav>
+    <main>
+        <div class="insumos-header">
+            <h2><i class="fas fa-boxes"></i> Gestión de Insumos</h2>
+        </div>
+
+        <div class="card form-card">
+            <div class="form-container">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="Nombre">Descripción del Insumo:</label>
+                        <select id="Nombre" class="form-control" required>
+                            <option value="">Seleccione</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="Cantidad">Cantidad:</label>
+                        <input type="number" id="Cantidad" class="form-control" required autocomplete="off" step="any" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="Unidad">Unidad de Medida:</label>
+                        <select id="Unidad" class="form-control" required>
+                            <option value="">Seleccione</option>
+                            <option value="Litros">Litros</option>
+                            <option value="Gramos">Gramos</option>
+                            <option value="Kilogramos">Kilogramos</option>
+                            <option value="Mililitros">Mililitros</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="FechaVencimiento">Fecha de Vencimiento:</label>
+                        <input type="date" id="FechaVencimiento" class="form-control" autocomplete="off" />
+                    </div>
+                </div>
+                <div class="form-row" style="justify-content: center;">
+                    <button type="button" class="btn btn-primary" onclick="guardarInsumo()">
+                        <i class="fas fa-plus"></i> Guardar Insumo
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card table-card">
+            <h3>Insumos Registrados</h3>
+            <table id="tabla-insumos" class="table-insumos">
+                <thead>
+                    <tr>
+                        <th>Descripción</th>
+                        <th>Ingreso</th>
+                        <th>Cantidad</th>
+                        <th>Unidad</th>
+                        <th>Vencimiento</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    @section scripts {
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.4/dist/sweetalert2.all.min.js"></script>
+        <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+        <script>
+            $(document).ready(function () {
+                cargarCatalogoInsumos();
+                cargarInsumos();
+                eliminarInsumosAgotados();
+                eliminarInsumosVencidos();
+
+                $('#Nombre').on('change', function () {
+                    var valor = $(this).val().toUpperCase();
+                    if (valor === "AGUA") {
+                        // Ocultar campo fecha y quitar required
+                        $('#FechaVencimiento').val('');
+                        $('#FechaVencimiento').prop('required', false);
+                        $('#FechaVencimiento').closest('.form-group').hide();
+                    } else {
+                        // Mostrar campo fecha y poner required
+                        $('#FechaVencimiento').prop('required', true);
+                        $('#FechaVencimiento').closest('.form-group').show();
+                    }
+                });
+
+                $('#Nombre').on('change', function () {
+                    const insumo = $(this).val().toLowerCase();
+                    const unidadSelect = $('#Unidad');
+
+                    unidadSelect.empty(); // Limpiar opciones previas
+                    unidadSelect.append('<option value="">Seleccione</option>');
+
+                    if (insumo === 'agua' || insumo === 'saborizante') {
+                        unidadSelect.append('<option value="Mililitros">Mililitros</option>');
+                        unidadSelect.append('<option value="Litros">Litros</option>');
+                    } else if (insumo === 'empaque') {
+                        // Si es empaque, solo mostrar unidades/piezas
+                        unidadSelect.append('<option value="Unidades">Unidades</option>');
+                        unidadSelect.append('<option value="Piezas">Piezas</option>');
+                    } else if (insumo === 'azucar' || insumo === 'leche_polvo') {
+                        unidadSelect.append('<option value="Gramos">Gramos</option>');
+                        unidadSelect.append('<option value="Kilogramos">Kilogramos</option>');
+                    } else {
+                        // Por defecto, mostrar todas
+                        unidadSelect.append('<option value="Litros">Litros</option>');
+                        unidadSelect.append('<option value="Mililitros">Mililitros</option>');
+                        unidadSelect.append('<option value="Gramos">Gramos</option>');
+                        unidadSelect.append('<option value="Kilogramos">Kilogramos</option>');
+                    }
+                });
+
+                // Forzar disparar el evento al cargar por si el select ya tiene valor
+                $('#Nombre').trigger('change');
+            });
+
+            function guardarInsumo() {
+                var nombre = document.getElementById('Nombre').value.trim();
+                var cantidadRaw = document.getElementById('Cantidad').value.trim();
+                var unidad = document.getElementById('Unidad').value;
+                var fechaVencimiento = document.getElementById('FechaVencimiento').value;
+
+                if (!nombre || !cantidadRaw || !unidad) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Campos incompletos',
+                        text: 'Por favor, complete los campos obligatorios antes de guardar.'
+                    });
+                    return;
+                }
+
+                var cantidad = parseFloat(cantidadRaw);
+                if (isNaN(cantidad) || cantidad <= 0) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Cantidad inválida',
+                        text: 'Ingrese una cantidad válida mayor que 0.'
+                    });
+                    return;
+                }
+
+                nombre = nombre.toUpperCase();
+
+                // si está vacío enviar cadena vacía para que el binder acepte null
+                if (!fechaVencimiento) {
+                    fechaVencimiento = "";
+                }
+
+                $.ajax({
+                    url: '@Url.Action("GuardarInsumo", "Home")',
+                    type: 'POST',
+                    data: {
+                        Nombre: nombre,
+                        Cantidad: cantidad,        // número (no string)
+                        Unidad: unidad,
+                        FechaVencimiento: fechaVencimiento
+                    },
+                    success: function (response) {
+                        if (response && response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: '¡Insumo guardado!',
+                                text: 'El insumo ha sido registrado correctamente.'
+                            }).then(() => {
+                                document.getElementById('Nombre').value = '';
+
+                                document.getElementById('Cantidad').value = '';
+                                document.getElementById('Unidad').value = '';
+                                document.getElementById('FechaVencimiento').value = '';
+                                cargarInsumos();
+                            });
+                        } else {
+                            Swal.fire({ icon: 'error', title: 'Error', text: response.message || 'Error al guardar.' });
+                        }
+                    },
+                    error: function () {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'Ocurrió un error al guardar el insumo. Intente nuevamente.'
+                        });
+                    }
+                });
+            }
+
+            function cargarInsumos() {
+                $.get('@Url.Action("ListarInsumos", "Home")', function (data) {
+                    var tbody = $('#tabla-insumos tbody');
+                    tbody.empty();
+                    var hoy = new Date();
+
+                    function formatDisplayDate(dateStr) {
+                        if (!dateStr) return 'Sin vencimiento';
+                        // dateStr esperado "yyyy-MM-dd"
+                        var parts = dateStr.split('-');
+                        if (parts.length === 3) return parts[2] + '/' + parts[1] + '/' + parts[0];
+                        return dateStr;
+                    }
+
+                    function formatEquivalence(cantidadRaw, unidad) {
+                        var cantidad = parseFloat(cantidadRaw);
+                        if (isNaN(cantidad)) return "";
+
+                        var u = unidad.toLowerCase();
+
+                        // Función interna para quitar ceros innecesarios
+                        function cleanNumber(num) {
+                            return parseFloat(num.toFixed(2)).toString();
+                        }
+
+                        // GRAMOS → KILOGRAMOS
+                        if (u === "gramos" || u === "g") {
+                            if (cantidad >= 1000) {
+                                let kg = cleanNumber(cantidad / 1000);
+                                return ` (${kg} kg)`;
+                            }
+                        }
+
+                        // MILILITROS → LITROS
+                        if (u === "mililitros" || u === "ml") {
+                            if (cantidad >= 1000) {
+                                let litros = cleanNumber(cantidad / 1000);
+                                return ` (${litros} L)`;
+                            }
+                        }
+
+                        return "";
+                    }
+
+
+                    if ($.fn.DataTable.isDataTable('#tabla-insumos'))
+                        $('#tabla-insumos').DataTable().destroy();
+
+                    data.forEach(function (insumo) {
+                        var clase = "";
+                        var fechaDisplay = formatDisplayDate(insumo.FechaVencimiento);
+
+                        if (insumo.FechaVencimiento) {
+                            var fechaVenc = new Date(insumo.FechaVencimiento);
+                            if (!isNaN(fechaVenc.getTime())) {
+                                var diff = (fechaVenc - hoy) / (1000 * 60 * 60 * 24);
+                                if (diff >= 0 && diff <= 7) {
+                                    clase = "tr-vencimiento-proximo";
+                                }
+                            }
+                        }
+
+                        // Mostrar exactamente lo que está guardado (y la equivalencia si quieres)
+                        var cantidadMostrada = insumo.Cantidad;
+                        var unidadMostrada = insumo.Unidad;
+                        var equivalencia = formatEquivalence(insumo.Cantidad, unidadMostrada);
+
+                        tbody.append(`
+                <tr class="${clase}">
+                    <td>${insumo.Nombre}</td>
+                    <td>${insumo.FechaIngreso}</td>
+                    <td>${cantidadMostrada}</td>
+                    <td>${unidadMostrada}${equivalencia}</td>
+                    <td>${fechaDisplay}</td>
+                </tr>
+                `);
+
+                    });
+
+                    $('#tabla-insumos').DataTable({
+                        language: { url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json' },
+                        pageLength: 10,
+                        order: [[1, 'desc']]
+                    });
+                });
+            }
+
+            function cargarCatalogoInsumos() {
+                $.get('@Url.Action("ObtenerInsumosCatalogo", "Home")', function (data) {
+                    var select = $('#Nombre');
+                    select.empty();
+                    select.append('<option value="">Seleccione</option>');
+                    data.forEach(function (insumo) {
+                        select.append('<option value="' + insumo.Nombre + '">' + insumo.Nombre + '</option>');
+                    });
+                });
+            }
+
+            function mostrarDescuentoInsumos(sabor, cantidadBolis) {
+                $.get('/Home/ObtenerDescuentoInsumos', { sabor: sabor, cantidadBolis: cantidadBolis }, function (data) {
+                    let mensaje = 'Se descontará lo siguiente:\n\n';
+                    data.forEach(function (item) {
+                        mensaje += `${item.Insumo}: ${item.Cantidad} ${item.Unidad}\n`;
+                    });
+                    Swal.fire({
+                        title: 'Insumos a descontar',
+                        text: mensaje,
+                        icon: 'info'
+                    });
+                });
+            }
+            function crearBolis(sabor, cantidadBolis) {
+                $.ajax({
+                    url: '/Home/CrearBolis',
+                    type: 'POST',
+                    data: { sabor: sabor, cantidadBolis: cantidadBolis },
+                    success: function (response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: '¡Éxito!',
+                                text: response.message
+                            });
+                            cargarInsumos();
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: response.message
+                            });
+                        }
+                    },
+                    error: function () {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'Ocurrió un error al crear los bolis.'
+                        });
+                    }
+                });
+            }
+            function eliminarInsumosAgotados() {
+                $.post('@Url.Action("EliminarInsumosAgotados", "Home")', function (res) {
+                    if (res.success) {
+                        console.log(`${res.eliminados} insumos agotados eliminados automáticamente.`);
+                        cargarInsumos();
+                    } else {
+                        console.error('Error eliminando insumos agotados:', res.message);
+                    }
+                });
+
+            }
+            function eliminarInsumosVencidos() {
+                $.post('@Url.Action("EliminarInsumosVencidos", "Home")', function (res) {
+                    if (res.success) {
+                        console.log(`${res.eliminados} insumos vencidos eliminados automáticamente.`);
+                        cargarInsumos();
+                    } else {
+                        console.error('Error eliminando insumos vencidos:', res.message);
+                    }
+                });
+            }
+        </script>
+    }
+</body>
+</html>

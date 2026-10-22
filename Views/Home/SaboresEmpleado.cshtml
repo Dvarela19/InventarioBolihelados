@@ -1,0 +1,449 @@
+﻿@{
+    ViewBag.Title = "Gestión de Sabores - Bolihelados Oasis";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Sabores - Bolihelados Oasis</title>
+    <link rel="stylesheet" href="~/Content/CSS/Sabores.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="~/Images/ico-Oasis.ico" />
+
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <h1 style="font-size: 3rem; color: #0066cc; text-align: center; margin: 20px 0; font-family: 'Arial', sans-serif; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);">Bolihelados Oasis</h1>
+
+            <!-- Botón de hamburguesa -->
+            <div class="menu-toggle" id="mobile-menu">
+                <i class="fas fa-bars"></i>
+            </div>
+            <ul id="nav-menu">
+                <li class="@(Request.RawUrl.Contains("Empleado") ? "active" : "")">
+                    <a href="@Url.Action("Empleado", "Empleado")">
+                        <i class="fa-solid fa-house" style="margin-right: 10px;"></i> Inicio
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("EntradaInsumoEmpleado") ? "active" : "")">
+                    <a href="@Url.Action("EntradaInsumoEmpleado", "Home")">
+                        <i class="fa-solid fa-truck-arrow-right" style="margin-right: 10px;"></i> Insumos
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("SaboresEmpleado") ? "active" : "")">
+                    <a href="@Url.Action("SaboresEmpleado", "Home")">
+                        <i class="fa-solid fa-ice-cream" style="margin-right: 10px;"></i> Producto
+                    </a>
+                </li>
+
+                <li class="@(Request.RawUrl.Contains("Cliente") ? "active" : "")">
+                    <a href="@Url.Action("ClienteEmpleado", "Cliente")">
+                        <i class="fa-solid fa-users" style="margin-right: 10px;"></i> Cliente
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("NuevoPedidoEmpleado") ? "active" : "")">
+                    <a href="@Url.Action("NuevoPedidoEmpleado", "Cliente")">
+                        <i class="fas fa-truck" style="margin-right: 10px;"></i> Pedido
+                    </a>
+                </li>
+                <li style="display:flex;align-items:center;">
+                    <button id="btnToggleModo" onclick="toggleModo()" title="Cambiar modo oscuro/claro">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </li>
+
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <h2 class="titulo-seccion">Gestión de Producto</h2>
+        <div class="card card-formulario">
+            <h3 class="subtitulo-formulario"><i class="fa-solid fa-plus"></i> Añadir Nuevo Sabor</h3>
+            <div id="sabor-form" class="form-grid">
+                <div class="form-group">
+                    <label for="Nombre"><i class="fa-solid fa-ice-cream"></i> Nombre del Sabor:</label>
+                    <select id="Nombre" name="Nombre" class="form-control" required autocomplete="off">
+                        <option value="">Seleccione un sabor</option>
+                        @if (ViewBag.Sabores != null)
+                        {
+                            foreach (var sabor in ViewBag.Sabores)
+                            {
+                                <option value="@sabor.Nombre">@sabor.Nombre</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="Descripcion"><i class="fa-solid fa-align-left"></i> Tamaño:</label>
+                    <select id="Descripcion" name="Descripcion" class="form-control" required autocomplete="off">
+                        <option value="">Seleccione el tamaño</option>
+                        <option value="Grande">Grande</option>
+                        <option value="Pequeño">Pequeño</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="StockActual"><i class="fa-solid fa-boxes-stacked"></i> Stock Actual:</label>
+                    <input type="text" id="StockActual" name="StockActual" class="form-control" min="0" required autocomplete="off" />
+                </div>
+                <div class="form-group">
+                    <label for="EstadoProducto"><i class="fa-solid fa-toggle-on"></i> Estado:</label>
+                    <select id="EstadoProducto" name="EstadoProducto" class="form-control" required autocomplete="off">
+                        <option value="true">Activo</option>
+                        <option value="false">Inactivo</option>
+                    </select>
+                </div>
+                <div class="form-group text-center full-width">
+                    <button type="button" class="btn btn-primary" id="btnGuardarSabor">
+                        <i class="fa-solid fa-save"></i> Guardar
+                    </button>
+                    <button type="button" class="btn btn-primary" id="btnNuevoSabor" style="margin-left: 10px;">
+                        <i class="fa fa-plus"></i> Nuevo Sabor
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!--Modal-->
+        <div id="modalNuevoSabor" style="display:none; position:fixed; z-index:9999; left:0; top:0; width:100vw; height:100vh; background:rgba(0,0,0,0.5);">
+            <div style="background:#222; color:#eee; max-width:500px; width:90%; margin:5% auto; padding:30px; border-radius:12px; box-shadow:0 8px 32px rgba(0,0,0,0.8); position:relative;">
+                <h2 style="margin-bottom:20px; text-align:center; color:#00c6ff;"><i class="fa fa-plus"></i> Agregar nuevo sabor</h2>
+
+                <label for="nuevoSaborInput">Nombre del nuevo sabor:</label>
+                <input type="text" id="nuevoSaborInput" class="form-control" placeholder="EJ: FRESA" style="margin-bottom:12px; text-transform:uppercase;" />
+
+                <label for="inputSaborizante">Saborizante (mililitros):</label>
+                <input type="number" id="inputSaborizante" class="form-control" min="0" placeholder="Solo números" style="margin-bottom:12px;" />
+
+                <label for="inputAzucar">Azúcar (mililitros):</label>
+                <input type="number" id="inputAzucar" class="form-control" min="0" placeholder="Solo números" style="margin-bottom:12px;" />
+
+                <label for="inputAgua">Agua (mililitros):</label>
+                <input type="number" id="inputAgua" class="form-control" min="0" placeholder="Solo números" style="margin-bottom:12px;" />
+
+                <label for="inputLeche">Leche en Polvo (mililitros):</label>
+                <input type="number" id="inputLeche" class="form-control" min="0" placeholder="Solo números" style="margin-bottom:12px;" />
+
+
+
+                <div style="text-align:right;">
+                    <button type="button" id="guardarNuevoSabor" class="btn btn-primary" style="min-width:110px;">
+                        <i class="fa fa-save"></i> Añadir
+                    </button>
+                    <button type="button" id="cancelarNuevoSabor" class="btn btn-secondary" style="min-width:110px; margin-left:10px;">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="card mt-4 card-lista">
+            <h3 class="subtitulo-lista" style="color:#fff"><i class="fa-solid fa-list"></i> Lista de Sabores</h3>
+            <table id="tablaProductos" class="tabla-sabores">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Tamaño</th>
+                        <th>Stock Actual</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+    </main>
+
+    @section scripts {
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script>
+            $(document).ready(function () {
+                cargarSaboresSeleccionar();
+                ListarProductos();
+
+                $('#btnGuardarSabor').click(guardarSabor);
+            });
+            function guardarSabor() {
+                var sabor = $('#Nombre').val();
+                var descripcion = $('#Descripcion').val();
+                var cantidadProducida = parseInt($('#StockActual').val(), 10);
+
+                if (!sabor) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Falta seleccionar sabor',
+                        text: 'Por favor seleccione un sabor.'
+                    });
+                    return;
+                }
+
+                if (!descripcion) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Falta descripción',
+                        text: 'Por favor ingrese una descripción.'
+                    });
+                    return;
+                }
+
+                if (isNaN(cantidadProducida) || cantidadProducida <= 0) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Cantidad inválida',
+                        text: 'Por favor ingrese una cantidad válida mayor a cero.'
+                    });
+                    return;
+                }
+
+                $.ajax({
+                    url: '/CrearProducto/RegistrarProduccion',
+                    type: 'POST',
+                    data: {
+                        sabor: sabor,
+                        descripcion: descripcion,
+                        cantidadProducida: cantidadProducida
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            PaquetesListos();
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Producción registrada',
+                                text: response.message,
+                                timer: 1500,
+                                showConfirmButton: false
+                            }).then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: response.message
+                            });
+                        }
+                    },
+                    error: function () {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'Error al comunicarse con el servidor.'
+                        });
+                    }
+                });
+            }
+
+
+            $(function () {
+                $('#btnNuevoSabor').on('click', function () {
+                    $('#nuevoSaborInput').val('');
+                    $('#modalNuevoSabor').fadeIn(150);
+                    setTimeout(function () { $('#nuevoSaborInput').focus(); }, 200);
+                });
+
+                $('#cancelarNuevoSabor').on('click', function () {
+                    $('#modalNuevoSabor').fadeOut(150);
+                });
+
+                $('#guardarNuevoSabor').on('click', function () {
+                    var nuevoSabor = $('#nuevoSaborInput').val().trim();
+                    if (nuevoSabor.length === 0) {
+                        Swal.fire('Atención', 'Ingrese un nombre de sabor.', 'warning');
+                        return;
+                    }
+                    if ($('#Nombre option').filter(function () { return $(this).text().toLowerCase() === nuevoSabor.toLowerCase(); }).length > 0) {
+                        Swal.fire('Atención', 'Ese sabor ya existe.', 'warning');
+                        return;
+                    }
+                    $('#Nombre').append($('<option>', { value: nuevoSabor, text: nuevoSabor }));
+                    $('#Nombre').val(nuevoSabor);
+                    $('#modalNuevoSabor').fadeOut(150);
+                });
+
+                $(document).on('keydown', function (e) {
+                    if (e.key === "Escape") $('#modalNuevoSabor').fadeOut(150);
+                });
+
+            });
+            function cargarSaboresSeleccionar(seleccionado) {
+                $.getJSON('/Home/ObtenerSabores', function (sabores) {
+                    var $select = $('#Nombre');
+                    $select.empty();
+                    $select.append($('<option>', { value: '', text: 'Seleccione un sabor' }));
+                    $.each(sabores, function (i, sabor) {
+                        $select.append($('<option>', { value: sabor.Nombre, text: sabor.Nombre }));
+                    });
+                    if (seleccionado) {
+                        $select.val(seleccionado);
+                    }
+                });
+            }
+
+            $('#guardarNuevoSabor').off('click').on('click', function () {
+                var nuevoSabor = $('#nuevoSaborInput').val().trim();
+                var saborizante = $('#inputSaborizante').val();
+                var azucar = $('#inputAzucar').val();
+                var agua = $('#inputAgua').val();
+                var lechePolvo = $('#inputLeche').val();
+                var empaque = $('#inputEmpaque').val();
+
+                if (nuevoSabor.length === 0) {
+                    Swal.fire('Atención', 'Ingrese un nombre de sabor.', 'warning');
+                    return;
+                }
+
+                if ($('#Nombre option').filter(function () {
+                    return $(this).text().toLowerCase() === nuevoSabor.toLowerCase();
+                }).length > 0) {
+                    Swal.fire('Atención', 'Ese sabor ya existe.', 'warning');
+                    return;
+                }
+
+                Swal.fire({
+                    title: '¿Estás seguro?',
+                    text: 'Se añadirá el sabor junto con su receta.',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, guardar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '/Home/AgregarSabor',
+                            type: 'POST',
+                            data: {
+                                nombre: nuevoSabor,
+                                saborizante: saborizante,
+                                azucar: azucar,
+                                agua: agua,
+                                lechePolvo: lechePolvo,
+                                empaque: empaque
+                            },
+                            success: function (result) {
+                                if (result.success) {
+                                    cargarSaboresSeleccionar(result.sabor.Nombre);
+                                    $('#modalNuevoSabor').fadeOut(150);
+                                    Swal.fire('Guardado', 'El sabor fue añadido con éxito.', 'success');
+                                } else {
+                                    Swal.fire('Atención', result.message, 'warning');
+                                }
+                            },
+                            error: function () {
+                                Swal.fire('Error', 'Error al guardar el sabor.', 'error');
+                            }
+                        });
+                    }
+                });
+            });
+            function PaquetesListos() {
+                $.ajax({
+                    url: '/CrearProducto/ObtenerPaquetesListos',
+                    type: 'POST',
+                    success: function (response) {
+                        console.log('Paquetes añadidos....')
+
+                    },
+                    error: function () {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'No se pudo actualizar el inventario de paquetes.'
+                        });
+                    }
+                });
+            }
+            function ListarProductos() {
+                $.ajax({
+                    url: '/Home/ListaProductos',
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function (data) {
+                        const $tbody = $('#tablaProductos tbody');
+                        $tbody.empty();
+
+                        if (data.length === 0) {
+                            $tbody.append('<tr><td colspan="3" style="text-align:center;">No hay productos registrados</td></tr>');
+                            return;
+                        }
+
+                        data.forEach(producto => {
+                            const fila = `
+                            <tr>
+                                <td>${producto.Nombre}</td>
+                                <td>${producto.Descripcion}</td>
+                                <td>${producto.StockActual}</td>
+                            </tr>
+                        `;
+                            $tbody.append(fila);
+                        });
+                    },
+                    error: function () {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'No se pudieron cargar los productos.'
+                        });
+                    }
+                });
+            }
+            $('#guardarNuevoSabor').off('click').on('click', function () {
+                var nuevoSabor = $('#nuevoSaborInput').val().trim();
+                var saborizante = parseInt($('#inputSaborizante').val(), 10) || 0;
+                var azucar = parseInt($('#inputAzucar').val(), 10) || 0;
+                var agua = parseInt($('#inputAgua').val(), 10) || 0;
+                var lechePolvo = parseInt($('#inputLeche').val(), 10) || 0;
+
+                if (nuevoSabor.length === 0) {
+                    Swal.fire('Atención', 'Ingrese un nombre de sabor.', 'warning');
+                    return;
+                }
+
+                if ($('#Nombre option').filter(function () {
+                    return $(this).text().toLowerCase() === nuevoSabor.toLowerCase();
+                }).length > 0) {
+                    Swal.fire('Atención', 'Ese sabor ya existe.', 'warning');
+                    return;
+                }
+
+                Swal.fire({
+                    title: '¿Estás seguro?',
+                    text: 'Se añadirá el sabor junto con su receta.',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, guardar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '/Home/AgregarSabor',
+                            type: 'POST',
+                            data: {
+                                nombre: nuevoSabor,
+                                saborizante: saborizante,
+                                azucar: azucar,
+                                agua: agua,
+                                lechePolvo: lechePolvo
+                            },
+                            success: function (result) {
+                                if (result.success) {
+                                    cargarSaboresSeleccionar(result.sabor.Nombre);
+                                    $('#modalNuevoSabor').fadeOut(150);
+                                    Swal.fire('Guardado', 'El sabor fue añadido con éxito.', 'success');
+                                } else {
+                                    Swal.fire('Atención', result.message, 'warning');
+                                }
+                            },
+                            error: function () {
+                                Swal.fire('Error', 'Error al guardar el sabor.', 'error');
+                            }
+                        });
+                    }
+                });
+            });
+
+        </script>
+    }
+</body>
+</html>

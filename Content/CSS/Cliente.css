@@ -1,0 +1,359 @@
+﻿body {
+    font-family: Arial, sans-serif;
+    background-color: #dff0ff;
+    margin: 0;
+    padding: 0;
+}
+
+/* Navbar */
+nav {
+    background-color: #b3d9ff;
+    padding: 1rem 0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+}
+
+    nav .container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 100%;
+        padding: 0 20px;
+        position: relative;
+    }
+
+    nav h1 {
+        color: #0066cc;
+        margin: 0;
+        margin-right: 200px;
+        font-size: 3rem;
+        text-align: center;
+        font-family: 'Arial', sans-serif;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    nav ul {
+        list-style-type: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        justify-content: flex-end;
+        transition: all 0.3s ease;
+    }
+
+        nav ul li {
+            margin-left: 2rem;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+            nav ul li a {
+                color: #0066cc;
+                text-decoration: none;
+                font-weight: bold;
+                display: flex;
+                align-items: center;
+                font-size: 1.5rem;
+                line-height: 2rem;
+                transition: color 0.3s ease-in-out;
+                padding-right: 120px;
+            }
+
+                nav ul li a i {
+                    margin-right: 10px;
+                    font-size: 1.5rem;
+                }
+
+            nav ul li.active {
+                background-color: #0056b3;
+            }
+
+                nav ul li.active a {
+                    color: #ffffff;
+                }
+
+
+/* Menú Hamburguesa */
+.menu-toggle {
+    display: none;
+    cursor: pointer;
+    font-size: 2rem;
+    color: #0066cc;
+    padding: 10px;
+}
+
+/* ===========================
+   MAIN CONTAINER (CONTENIDO MÁS GRANDE)
+=========================== */
+.page-container {
+    max-width: 1500px;
+    width: 95%;
+    margin: 190px auto 80px auto; /* más espacio superior para nav fijo */
+    padding: 0 16px;
+    font-size: 1.05rem; /* escala general más grande */
+}
+
+/* FORMULARIO – AUMENTADO */
+.form-card {
+    background: #232b36;
+    padding: 56px; /* aumento de padding para más espacio visual */
+    border-radius: 20px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+    color: #e3e3e3;
+}
+
+    .form-card h2 {
+        font-size: 1.9rem; /* título más grande */
+        margin-bottom: 18px;
+    }
+
+        .form-card h2 i {
+            font-size: 2.8rem;
+        }
+
+.form-row {
+    display: flex;
+    gap: 30px;
+    margin-bottom: 22px;
+    align-items: flex-end;
+}
+
+/* campos más grandes */
+.form-group {
+    flex: 1;
+}
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #bfcfe0;
+        font-size: 1rem;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 16px; /* input más alto */
+        background: #1e242f;
+        border: 1px solid #3ca0ff;
+        border-radius: 8px;
+        color: #e3e3e3;
+        font-size: 1.03rem;
+    }
+
+        .form-group input::placeholder {
+            color: #9fb6cf;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(60,160,255,0.08);
+            border-color: #1ea0ff;
+        }
+
+/* BOTÓN MÁS VISIBLE */
+.form-actions {
+    margin-top: 16px;
+    display: flex;
+    justify-content: flex-start;
+}
+
+.btn-primary {
+    background-color: #3399ff;
+    padding: 16px 22px; /* botón más grande */
+    font-size: 1.15rem;
+    border-radius: 10px;
+    color: #072033;
+    font-weight: 700;
+    border: none;
+    box-shadow: 0 8px 18px rgba(51,153,255,0.20);
+    cursor: pointer;
+}
+
+    .btn-primary i {
+        font-size: 1.2rem;
+        margin-right: 8px;
+    }
+
+/* LISTA DE CLIENTES (AUMENTADA) */
+.card-lista th {
+    background-color: #2196f3;
+    padding: 16px;
+    font-size: 1.2rem;
+    text-align: left;
+    color: #ffffff !important;
+}
+
+.card-lista td {
+    padding: 16px;
+    font-size: 1.05rem;
+    background-color: #374151;
+    border-bottom: 1px solid #4b5563;
+    color: #ffffff !important;
+}
+
+.card-lista tr:hover td {
+    background-color: #2d3748;
+    color: #ffffff !important;
+}
+    .card-lista h3 {
+        font-size: 1.5rem;
+        margin-bottom: 12px;
+    }
+
+    .card-lista table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+.card-lista h3 {
+    color: #ffffff !important;
+}
+ 
+
+/* DATATABLES */
+.dataTables_length,
+.dataTables_filter {
+    display: none !important;
+}
+
+.dataTables_paginate {
+    margin-top: 18px;
+}
+
+.dataTables_wrapper {
+    color: white;
+}
+
+/* modo oscuro global (no tocar nav) */
+body.dark-mode {
+    background-color: #181c24;
+}
+
+    body.dark-mode nav {
+        background-color: #232b36;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+
+        body.dark-mode nav h1 {
+            color: #90caf9;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+        }
+
+        body.dark-mode nav ul li a {
+            color: #90caf9;
+        }
+
+        body.dark-mode nav ul li.active {
+            background-color: #1976d2;
+        }
+
+            body.dark-mode nav ul li.active a {
+                color: #fff;
+            }
+    /* mantener inputs y botones en dark-mode */
+    body.dark-mode .form-card {
+        background-color: #232b36;
+    }
+
+        body.dark-mode .form-card input,
+        body.dark-mode .form-card select {
+            background-color: #1f2733;
+            border: 1px solid #3399ff;
+            color: #e3e3e3;
+        }
+
+    body.dark-mode .btn-primary {
+        background-color: #3399ff;
+        color: #072033;
+    }
+
+        body.dark-mode .btn-primary:hover {
+            background-color: #1976d2;
+            color: #fff;
+        }
+
+    body.dark-mode .card-lista {
+        background-color: #232b36;
+    }
+
+        body.dark-mode .card-lista th {
+            background-color: #2196f3;
+        }
+
+        body.dark-mode .card-lista td {
+            background-color: #374151;
+        }
+
+        body.dark-mode .card-lista tr:hover td {
+            background-color: #2d3748;
+        }
+
+/* FORM + LIST WIDTH */
+.form-card,
+.card-lista {
+    width: 100%;
+    max-width: 100%;
+    padding: 32px;
+    border-radius: 16px;
+    box-sizing: border-box;
+}
+
+/* RESPONSIVE: conservar estructura pero escalar */
+@media (max-width: 1024px) {
+    .form-row {
+        gap: 22px;
+    }
+
+    .page-container {
+        margin-top: 180px;
+    }
+}
+
+@media (max-width: 768px) {
+    nav h1 {
+        font-size: 2rem;
+    }
+
+    nav ul {
+        display: none;
+    }
+
+    .menu-toggle {
+        display: block;
+        font-size: 2rem;
+        color: #90caf9;
+    }
+
+    nav ul.open {
+        display: block;
+        width: 100%;
+        background-color: #232b36;
+        text-align: center;
+        padding: 10px 0;
+    }
+
+    .form-row {
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .form-actions {
+        justify-content: center;
+    }
+
+    .btn-primary {
+        width: 100%;
+    }
+
+    .page-container {
+        margin-top: 140px;
+        padding: 0 12px;
+    }
+}

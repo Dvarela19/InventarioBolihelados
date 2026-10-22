@@ -1,0 +1,423 @@
+﻿
+@{
+    ViewBag.Title = "Empleado";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BoliHelados Oasis</title>
+    <link rel="stylesheet" href="~/Content/CSS/MenuPrincipal.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="~/Images/ico-Oasis.ico" />
+</head>
+<body>
+    <nav>
+        <div class="container">
+
+            <h1 style="font-size: 3rem; color: #0066cc; text-align: center; margin: 20px 0; font-family: 'Arial', sans-serif; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);">Bolihelados Oasis</h1>
+
+
+            <div class="menu-toggle" id="mobile-menu">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <ul id="nav-menu">
+                <li class="@(Request.RawUrl.Contains("Empleado") ? "active" : "")">
+                    <a href="@Url.Action("Empleado", "Empleado")">
+                        <i class="fa-solid fa-house" style="margin-right: 10px;"></i> Inicio
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("EntradaInsumoEmpleado") ? "active" : "")">
+                    <a href="@Url.Action("EntradaInsumoEmpleado", "Home")">
+                        <i class="fa-solid fa-truck-arrow-right" style="margin-right: 10px;"></i> Insumos
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("SaboresEmpleado") ? "active" : "")">
+                    <a href="@Url.Action("SaboresEmpleado", "Home")">
+                        <i class="fa-solid fa-ice-cream" style="margin-right: 10px;"></i> Producto
+                    </a>
+                </li>
+
+                <li class="@(Request.RawUrl.Contains("Cliente") ? "active" : "")">
+                    <a href="@Url.Action("ClienteEmpleado", "Cliente")">
+                        <i class="fa-solid fa-users" style="margin-right: 10px;"></i> Cliente
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("NuevoPedidoEmpleado") ? "active" : "")">
+                    <a href="@Url.Action("NuevoPedidoEmpleado", "Cliente")">
+                        <i class="fas fa-truck" style="margin-right: 10px;"></i> Pedido
+                    </a>
+                </li>
+
+                <li style="display:flex; align-items:center;">
+                    <button id="btnToggleModo" onclick="toggleModo()" title="Cambiar modo oscuro/claro">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </li>
+                <li style="cursor: pointer; text-align: center;">
+                    <a onclick="confirmarCerrarSesion()" class="logout-link">
+                        <i class="fa-solid fa-right-from-bracket logout-icon" style="margin-right: 10px;"></i> Cerrar sesión
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+    </nav>
+
+
+    <br />
+    <main>
+
+        <div id="alertasInsumos" style="position: fixed; bottom: 20px; right: 20px; z-index: 1000; max-width: 400px;"></div>
+
+        <h2 style=" font-size: 3rem; color: #0066cc; text-align: center; margin: 20px 0; font-family: 'Arial', s ans-serif; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);">Panel de Control Empleado</h2>
+        <div class="page-container">
+            <div class="stats">
+                <div class="stat-card">
+                    <i class="fa-solid fa-boxes-stacked fa-2x"></i>
+                    <h3>Total de Productos</h3>
+                    <p id="total-sabores" style="text-align: center;  font-size: 1.5rem;">Cargando...</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fa-solid fa-temperature-low fa-2x"></i>
+                    <h4>Temperatura estimada</h4>
+                    <p id="temperatura-actual">Cargando…</p>
+                </div>
+                <a href="/Home/ReportesEmpleado" class="stat-card-link">
+                    <div class="stat-card">
+                        <i class="fa-solid fa-triangle-exclamation fa-2x"></i>
+                        <h3>Reportes</h3>
+                        <p style="text-align: center; font-size: 1.5rem;">Ver Reportes</p>
+                    </div>
+                </a>
+                <a href="/Home/PedidosEmpleado" class="stat-card-link">
+                    <div class="stat-card">
+                        <i class="fas fa-truck fa-2x"></i>
+                        <h3>Entregas</h3>
+                        <p style="text-align: center; font-size: 1.5rem;">Ver Entregas</p>
+                    </div>
+                </a>
+
+
+            </div>
+            <br />
+            <div class="content">
+                <div class="left">
+                    <div class="card">
+                        <h2><i class="fa-solid fa-list"></i> Tabla de Productos</h2>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Sabor</th>
+                                    <th>Descripcion</th>
+                                    <th>Stock</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-productos">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Contenedor flotante para toasts -->
+                <div id="toasts-container" style="
+                    position: fixed;
+                    bottom: 20px;
+                    right: 20px;
+                    width: 350px;
+                    z-index: 1050;
+                    pointer-events: none;
+                "></div>
+
+
+            </div>
+        </div>
+
+    </main>
+
+    @section scripts {
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script>
+
+            $(document).ready(function () {
+            eliminarInsumosVencidos();
+            cargarProductos();
+            actualizarTemperatura();
+            obtenerTotalProductos(); // <-- sólo esta llamada controla el DOM #total-sabores
+            cargarAlertasCombinadas();
+            verificarInsumosVencidosCada12Horas();
+        });
+
+        // Función para confirmar el cierre de sesión
+        function confirmarCerrarSesion() {
+            Swal.fire({
+                title: '¿Estás seguro?',
+                text: "Si cierras sesión, tendrás que volver a iniciar sesión",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Sí, cerrar sesión',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = '@Url.Action("Logout", "Home")';
+                }
+            });
+        }
+
+        // Función para cargar los datos de productos
+      function cargarProductos() {
+    const tabla = document.getElementById('tabla-productos');
+    tabla.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:20px;"><div class="spinner"></div></td></tr>';
+
+    fetch('@Url.Action("ListarProductos", "Home")')
+        .then(response => response.json())
+        .then(data => {
+            const productosAgrupados = data.reduce((acc, producto) => {
+                const existing = acc.find(p => p.Nombre === producto.Nombre);
+                if (existing) {
+                    existing.StockActual += producto.StockActual;
+                    existing.EstadoProducto = existing.EstadoProducto || producto.EstadoProducto;
+                } else {
+                    acc.push({...producto});
+                }
+                return acc;
+            }, []);
+
+            const tabla = document.getElementById('tabla-productos');
+            tabla.innerHTML = '';
+
+            productosAgrupados.forEach(producto => {
+
+                const fila =
+                    `<tr>
+                        <td>${producto.Nombre}</td>
+                        <td>${producto.Descripcion}</td>
+                        <td>${producto.StockActual}</td>
+                    </tr>`;
+
+                tabla.innerHTML += fila;
+            });
+        })
+        .catch(error => console.error('Error al cargar los productos:', error));
+}
+
+
+        function obtenerTotalSabores() {
+            // Ya no modifica el DOM para evitar parpadeos en #total-sabores.
+            // Si necesitas el total de sabores en otra parte, devuelve la promesa y úsala:
+            return fetch('@Url.Action("ObtenerTotalSabores", "Home")')
+                .then(response => response.json())
+                .catch(error => {
+                    console.error('Error al obtener el total de sabores:', error);
+                    return null;
+                });
+            }
+
+           function obtenerTotalProductos() {
+            const el = document.getElementById('total-sabores');
+            if (el) el.textContent = '0'; // valor inicial garantizado
+
+            fetch('@Url.Action("ObtenerStockTotalProductos", "Home")')
+                .then(response => response.json())
+                .then(data => {
+                    const el = document.getElementById('total-sabores');
+                    let n = Number(data);
+                    if (!Number.isFinite(n)) {
+                        // si viene null / undefined / string no numérico, dejar 0
+                        n = 0;
+                    }
+                    if (el) el.textContent = String(n);
+                })
+                .catch(error => {
+                    console.error('Error al obtener el stock total:', error);
+                    const el = document.getElementById('total-sabores');
+                    if (el) el.textContent = '0';
+                });
+         }
+
+            function actualizarTemperatura() {
+                const ahora = new Date();
+                const hora = ahora.getHours();
+                let temperatura;
+
+                if (hora >= 6 && hora < 15) {
+                    temperatura = "15°C";
+                } else if (hora >= 15 && hora <= 23) {
+                    temperatura = "20°C";
+                } else {
+                    temperatura = "10°C";
+                }
+
+                const spanTemp = document.getElementById('temperatura-actual');
+                if (spanTemp) {
+                    spanTemp.textContent = temperatura;
+                } else {
+                    console.error('No encontré el elemento #temperatura-actual');
+                }
+            }
+           function mostrarToast(id, mensaje, backgroundColor, textColor) {
+                let container = $('#toasts-container');
+                let toast = $(`
+                <div id="${id}" style="
+                    pointer-events: auto;
+                    padding: 20px 25px;
+                    margin-top: 10px;
+                    border-radius: 5px;
+                    background-color: ${backgroundColor};
+                    color: ${textColor};
+                    box-shadow: 0 0 15px rgba(0,0,0,0.3);
+                    position: relative;
+                    font-family: Arial, sans-serif;
+                    width: 350px;
+                    word-wrap: break-word;
+                ">
+                    <button style="
+                        position: absolute;
+                        top: 8px;
+                        right: 12px;
+                        background: transparent;
+                        border: none;
+                        color: ${textColor};
+                        font-size: 22px;
+                        font-weight: bold;
+                        cursor: pointer;
+                        line-height: 1;
+                    ">&times;</button>
+                    ${mensaje}
+                </div>
+                `);
+
+                toast.find('button').on('click', function () {
+                    toast.fadeOut(200, () => toast.remove());
+                });
+
+                container.append(toast);
+
+                // Desaparecer después de 10 segundos
+                setTimeout(() => {
+                    toast.fadeOut(400, () => toast.remove());
+                }, 10000);
+            }
+
+           function cargarAlertasCombinadas() {
+            $.ajax({
+                url: '@Url.Action("ObtenerAlertasInsumos", "Gerente")',
+                method: 'GET',
+                success: function(dataCriticos) {
+                    if (dataCriticos.length > 0) {
+                        dataCriticos.forEach((item, index) => {
+                            let id = 'toast-critico-' + index;
+                            let mensaje = `⚠️ Insumo crítico: <strong>${item.Nombre}</strong> solo tiene <strong>${item.Cantidad} ${item.Unidad}</strong> disponibles.`;
+                            mostrarToast(id, mensaje, '#dc3545', 'white');
+                        });
+                    }
+
+                    $.ajax({
+                        url: '@Url.Action("AlertaProximosAVencer", "Gerente")',
+                        method: 'GET',
+                        success: function(dataProximos) {
+                            if (dataProximos.length > 0) {
+                                dataProximos.forEach((item, index) => {
+                                    let id = 'toast-proximo-' + index;
+                                    let mensaje = `⚠️ Insumo próximo a vencer: <strong>${item.Nombre}</strong> (Vence en <strong>${item.DiasRestantes} día(s)</strong>, el <strong>${item.FechaVencimiento}</strong>).`;
+                                    mostrarToast(id, mensaje, '#ffc107', 'black');
+                                });
+                            }
+
+                            // Aquí viene la tercera llamada para insumos vencidos
+                            $.ajax({
+                                url: '@Url.Action("AlertaInsumosVencidos", "Gerente")',
+                                method: 'GET',
+                                success: function(dataVencidos) {
+                                    if (dataVencidos.length > 0) {
+                                        dataVencidos.forEach((item, index) => {
+                                            let id = 'toast-vencido-' + index;
+                                            let mensaje = `❌ Insumo vencido: <strong>${item.Nombre}</strong> (Venció el <strong>${item.FechaVencimiento}</strong>).`;
+                                            mostrarToast(id, mensaje, '#6c757d', 'white');
+                                        });
+                                    }
+                                },
+                                error: function() {
+                                    console.error('Error al obtener alertas de insumos vencidos.');
+                                }
+                            });
+
+                        },
+                        error: function() {
+                            console.error('Error al obtener alertas próximos a vencer.');
+                        }
+                    });
+                },
+                error: function() {
+                    console.error('Error al obtener alertas insumos críticos.');
+                }
+            });
+        }
+
+         function eliminarInsumosVencidos() {
+            $.post('@Url.Action("EliminarInsumosVencidos", "Home")', function (response) {
+                if (response.success) {
+                    if (response.eliminados > 0) {
+                        response.detalles.forEach((insumo, index) => {
+                            let id = 'toast-vencido-' + index;
+                            let mensaje = `❌ Insumo vencido eliminado: <strong>${insumo.Nombre}</strong> (Venció el <strong>${insumo.FechaVencimiento}</strong>).`;
+                            mostrarToast(id, mensaje, '#6c757d', 'white');
+                        });
+                    } else {
+                        console.log("No hay insumos vencidos para eliminar.");
+                    }
+                } else {
+                    console.error("Error al eliminar insumos vencidos:", response.message);
+                }
+            });
+        }
+
+
+            // ====== MODO OSCURO / CLARO ======
+            (function iniciarModo() {
+                const guardado = localStorage.getItem('modoOscuro');
+                if (guardado === '0') {
+                    document.body.classList.remove('dark-mode');
+                }
+                actualizarIconoModo(document.body.classList.contains('dark-mode'));
+            })();
+
+            function toggleModo() {
+                const isDark = document.body.classList.toggle('dark-mode');
+                localStorage.setItem('modoOscuro', isDark ? '1' : '0');
+                actualizarIconoModo(isDark);
+            }
+
+            function actualizarIconoModo(isDark) {
+                const icon = document.querySelector('#btnToggleModo i');
+                if (icon) icon.className = isDark ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+            }
+
+            function verificarInsumosVencidosCada12Horas() {
+                const ultimaRevision = localStorage.getItem("revisionVencidos");
+                const ahora = new Date();
+                const ultima = ultimaRevision ? new Date(ultimaRevision) : null;
+
+                if (!ultima || (ahora - ultima) > 12 * 60 * 60 * 1000) {
+                    $.post('/CrearProducto/RevisarInsumosVencidos', function (response) {
+                        console.log("✅ Revisión ejecutada");
+                        console.log("📦 Insumos vencidos procesados:", response.vencidos);
+                        localStorage.setItem("revisionVencidos", ahora.toISOString());
+                    }).fail(function () {
+                        console.error("❌ Error al ejecutar la revisión de insumos vencidos");
+                    });
+                }
+            }
+
+        </script>
+    }
+
+
+</body>
+</html>

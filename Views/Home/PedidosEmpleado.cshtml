@@ -1,0 +1,350 @@
+﻿@{
+    ViewBag.Title = "Gestión de Pedidos - Bolihelados Oasis";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    <link rel="stylesheet" href="~/Content/CSS/Pedidos.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="~/Images/ico-Oasis.ico" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+
+</head>
+<body>
+
+    <nav>
+        <div class="container">
+            <h1 class="titulo-principal">Bolihelados Oasis</h1>
+            <div class="menu-toggle" id="mobile-menu">
+                <i class="fas fa-bars"></i>
+            </div>
+            <ul id="nav-menu">
+                <li class="@(Request.RawUrl.Contains("Empleado") ? "active" : "")">
+                    <a href="@Url.Action("Empleado", "Empleado")">
+                        <i class="fa-solid fa-house" style="margin-right: 10px;"></i> Inicio
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("EntradaInsumoEmpleado") ? "active" : "")">
+                    <a href="@Url.Action("EntradaInsumoEmpleado", "Home")">
+                        <i class="fa-solid fa-truck-arrow-right" style="margin-right: 10px;"></i> Insumos
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("SaboresEmpleado") ? "active" : "")">
+                    <a href="@Url.Action("SaboresEmpleado", "Home")">
+                        <i class="fa-solid fa-ice-cream" style="margin-right: 10px;"></i> Producto
+                    </a>
+                </li>
+
+                <li class="@(Request.RawUrl.Contains("Cliente") ? "active" : "")">
+                    <a href="@Url.Action("ClienteEmpleado", "Cliente")">
+                        <i class="fa-solid fa-users" style="margin-right: 10px;"></i> Cliente
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("NuevoPedidoEmpleado") ? "active" : "")">
+                    <a href="@Url.Action("NuevoPedidoEmpleado", "Cliente")">
+                        <i class="fas fa-truck" style="margin-right: 10px;"></i> Pedido
+                    </a>
+                </li>
+                <li style="display:flex;align-items:center;">
+                    <button id="btnToggleModo" onclick="toggleModo()" title="Cambiar modo oscuro/claro">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </li>
+
+            </ul>
+        </div>
+    </nav>
+
+
+    <main class="container">
+        <h2 style="font-size: 3rem; color: #0066cc; text-align: center; margin: 20px 0; font-family: 'Arial', sans-serif; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);">Gestión de Entregas</h2>
+
+        <div class="card card-formulario">
+            <div class="form-grid-3x3">
+                <div class="form-group">
+                    <label for="clienteSelect">Cliente Pendiente:</label>
+                    <select id="clienteSelect" class="form-control" required>
+                        <option value="">Seleccione un cliente</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="Nombre">Sabor solicitado:</label>
+                    <input type="text" id="Nombre" class="form-control" readonly />
+                </div>
+
+                <div class="form-group">
+                    <label for="pedidoCantidad">Cantidad de paquetes solicitados:</label>
+                    <input type="number" id="pedidoCantidad" class="form-control" readonly />
+                </div>
+
+                <div class="form-group">
+                    <label for="cantidadDisponible">Paquetes disponibles:</label>
+                    <input type="text" id="cantidadDisponible" class="form-control" readonly />
+                </div>
+
+                <div class="form-group">
+                    <label for="pedidoFecha">Fecha:</label>
+                    <input type="date" id="pedidoFecha" class="form-control" readonly />
+                </div>
+
+                <div class="form-group">
+                    <label for="pedidoHora">Hora:</label>
+                    <input type="time" id="pedidoHora" class="form-control" readonly />
+                </div>
+
+                <!-- Botón ocupa 3 columnas -->
+                <div class="form-group text-center full-width" style="grid-column: span 3;">
+                    <button type="button" class="btn btn-primary" id="btnGuardarEntrega">
+                        <i class="fa fa-check"></i> Guardar Entrega
+                    </button>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- Tabla de pedidos entregados por día -->
+        <div class="card mt-4">
+            <h3 class="subtitulo-lista"><i class="fa-solid fa-list"></i> Pedidos Entregados Hoy</h3>
+            <table id="tablaEntregas" class="display" style="width:100%">
+                <thead>
+                    <tr>
+
+                        <th>Sabor</th>
+                        <th>Paquete</th>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    @section scripts {
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+        <script>
+            $(document).ready(function () {
+                setFechaHoraActual();
+                cargarSaboresSeleccionar();
+                cargarEntregasPorDia();
+                cargarClientesPendientes();
+                setFechaHoraActual();
+
+
+                $('#Nombre').change(function () {
+                    var saborSeleccionado = $(this).val();
+
+                    if (saborSeleccionado) {
+                        $.ajax({
+                            url: '/CrearProducto/ObtenerCantidadPaquetes',
+                            type: 'GET',
+                            data: { sabor: saborSeleccionado },
+                            success: function (response) {
+                                $('#cantidadDisponible').val(response.cantidad);
+                                $('#divCantidadDisponible').show();
+                            },
+                            error: function () {
+                                $('#cantidadDisponible').val('0');
+                                $('#divCantidadDisponible').show();
+                            }
+                        });
+                    } else {
+                        $('#divCantidadDisponible').hide();
+                        $('#cantidadDisponible').val('0');
+                    }
+                });
+
+
+                function setFechaHoraActual() {
+                    const ahora = new Date();
+                    const fecha = ahora.toISOString().slice(0, 10);
+                    const hora = ahora.toTimeString().slice(0, 5);
+                    $('#pedidoFecha').val(fecha);
+                    $('#pedidoHora').val(hora);
+                }
+
+                function cargarSaboresSeleccionar(seleccionado) {
+                    $.getJSON('/Home/ObtenerSabores', function (sabores) {
+                        const $select = $('#Nombre');
+                        $select.empty();
+                        $select.append($('<option>', { value: '', text: 'Seleccione un sabor' }));
+                        $.each(sabores, function (i, sabor) {
+                            $select.append($('<option>', { value: sabor.Nombre, text: sabor.Nombre }));
+                        });
+                        if (seleccionado) {
+                            $select.val(seleccionado);
+                        }
+                    });
+                }
+
+                $('#btnAgregarPedido').click(function () {
+                    const sabor = $('#Nombre').val();
+                    const paquete = parseInt($('#pedidoCantidad').val(), 10);
+                    const fecha = $('#pedidoFecha').val();
+                    const hora = $('#pedidoHora').val();
+
+                    if (!sabor) {
+                        Swal.fire({ icon: 'warning', title: 'Campo requerido', text: 'Seleccione un sabor.' });
+                        return;
+                    }
+
+                    if (isNaN(paquete) || paquete <= 0) {
+                        Swal.fire({ icon: 'warning', title: 'Cantidad inválida', text: 'Ingrese una cantidad válida.' });
+                        return;
+                    }
+
+                    $.ajax({
+                        url: '/CrearProducto/GuardarEntrega',
+                        type: 'POST',
+                        data: {
+                            sabor: sabor,
+                            paquete: paquete,
+                            fecha: fecha,
+                            hora: hora
+                        },
+                        success: function (response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Éxito',
+                                    text: response.message,
+                                    timer: 2000,
+                                    showConfirmButton: false
+                                });
+                                $('#Nombre').val('');
+                                $('#pedidoCantidad').val('');
+                                setFechaHoraActual();
+                                cargarEntregasPorDia();
+                            } else {
+                                Swal.fire({ icon: 'error', title: 'Error', text: response.message });
+                            }
+                        },
+                        error: function () {
+                            Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo guardar la entrega.' });
+                        }
+                    });
+                });
+            });
+
+            function cargarEntregasPorDia() {
+                var fecha = $('#pedidoFecha').val();
+                $('#tablaEntregas').DataTable({
+                    destroy: true,
+                    ajax: {
+                        url: '/CrearProducto/ObtenerEntregasPorDia',
+                        data: { fecha: fecha },
+                        dataSrc: ''
+                    },
+                    columns: [
+                        { data: 'Sabor' },
+                        { data: 'Paquete' },
+                        {
+                            data: 'Fecha',
+                            render: function (data) {
+                                if (typeof data === 'string' && data.startsWith('/Date(')) {
+                                    var timestamp = parseInt(data.replace(/\/Date\((\d+)\)\//, '$1'));
+                                    var date = new Date(timestamp);
+                                    return date.toLocaleDateString('es-ES');
+                                }
+                                return data;
+                            }
+                        },
+                        {
+                            data: 'Hora',
+                            render: function (data) {
+                                if (typeof data === 'string' && data.startsWith('/Date(')) {
+                                    var timestamp = parseInt(data.replace(/\/Date\((\d+)\)\//, '$1'));
+                                    var date = new Date(timestamp);
+                                    return date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+                                }
+                                if (typeof data === 'object' && data !== null && 'Hours' in data && 'Minutes' in data) {
+                                    return `${data.Hours.toString().padStart(2, '0')}:${data.Minutes.toString().padStart(2, '0')}`;
+                                }
+                                return data;
+                            }
+                        }
+                    ],
+                    language: {
+                        url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
+                    },
+                    searching: false,
+                    lengthChange: false,
+                    paging: false,
+                    info: false
+                });
+            }
+            function cargarClientesPendientes() {
+                $.get('/CrearProducto/ObtenerClientesPendientes', function (clientes) {
+                    const $select = $('#clienteSelect');
+                    $select.empty();
+                    $select.append('<option value="">Seleccione un cliente</option>');
+                    clientes.forEach(function (c) {
+                        $select.append(`<option value="${c.IdPedido}" data-sabor="${c.NombreProducto}" data-paquetes="${c.Cantidad}" data-nombre="${c.NombreCliente}">${c.NombreCliente}</option>`);
+                    });
+                });
+            }
+            function setFechaHoraActual() {
+                const ahora = new Date();
+                const fecha = ahora.toISOString().slice(0, 10);
+                const hora = ahora.toTimeString().slice(0, 5);
+                $('#pedidoFecha').val(fecha);
+                $('#pedidoHora').val(hora);
+            }
+
+            $('#clienteSelect').change(function () {
+                const selected = $(this).find('option:selected');
+                const sabor = selected.data('sabor');
+                const paquetes = selected.data('paquetes');
+
+                $('#Nombre').val(sabor);
+                $('#pedidoCantidad').val(paquetes);
+
+                $.get('/CrearProducto/ObtenerCantidadPaquetes?sabor=' + sabor, function (data) {
+                    $('#cantidadDisponible').val(data.cantidad);
+                });
+            });
+
+            $('#btnGuardarEntrega').click(function () {
+                const idPedido = $('#clienteSelect').val();
+                const paquetes = parseInt($('#pedidoCantidad').val());
+                const disponibles = parseInt($('#cantidadDisponible').val());
+
+                if (!idPedido) {
+                    Swal.fire('Advertencia', 'Seleccione un cliente.', 'warning');
+                    return;
+                }
+
+                if (paquetes > disponibles) {
+                    Swal.fire('Error', 'No hay suficientes paquetes para entregar.', 'error');
+                    return;
+                }
+
+                $.post('/CrearProducto/GuardarEntrega', { idPedido: idPedido }, function (res) {
+                    if (res.success) {
+                        Swal.fire('Éxito', res.message, 'success');
+                        cargarClientesPendientes();
+                        $('#clienteSelect').val('');
+                        $('#Nombre').val('');
+                        $('#pedidoCantidad').val('');
+                        $('#cantidadDisponible').val('');
+                        setFechaHoraActual();
+                        cargarEntregasPorDia();
+                    } else {
+                        Swal.fire('Error', res.message, 'error');
+                    }
+                });
+            });
+
+        </script>
+    }
+</body>
+</html>

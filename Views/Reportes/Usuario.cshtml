@@ -1,0 +1,424 @@
+﻿Views\Reportes\Usuario.cshtml
+@{
+    ViewBag.Title = "Panel de Control - Usuarios";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolihelados Oasis</title>
+    <link rel="stylesheet" href="~/Content/CSS/Usuarios.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="icon" type="image/x-icon" href="~/Images/ico-Oasis.ico" />
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <h1 style="font-size: 3rem; color: #0066cc; text-align: center; margin: 20px 0; font-family: 'Arial', sans-serif; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);">
+                Bolihelados Oasis
+            </h1>
+
+            <div class="menu-toggle" id="mobile-menu">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <ul id="nav-menu">
+                <li class="@(Request.RawUrl.Contains("HistorialInventario") ? "active" : "")">
+                    <a href="@Url.Action("HistorialInventario", "Reportes")">
+                        <i class="fa-solid fa-house" style="margin-right: 10px;"></i> Inventario
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("InventarioPaquetes") ? "active" : "")">
+                    <a href="@Url.Action("InventarioPaquetes", "Reportes")">
+                        <i class="fa-solid fa-truck-arrow-right" style="margin-right: 10px;"></i> Historial
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("HistorialInsumos") ? "active" : "")">
+                    <a href="@Url.Action("HistorialInsumos", "Reportes")">
+                        <i class="fa-solid fa-truck-arrow-right" style="margin-right: 10px;"></i> Ver Insumos
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("Usuario") ? "active" : "")">
+                    <a href="@Url.Action("Usuario", "Reportes")">
+                        <i class="fa fa-user"></i> Usuarios
+                    </a>
+                </li>
+                <li>
+                    <a href="@Url.Action("Reportes", "Home")">
+                        <i class="fas fa-chart-line"></i> Reportes
+                    </a>
+                </li>
+                <li style="display:flex;align-items:center;">
+                    <button id="btnToggleModo" onclick="toggleModo()" title="Cambiar modo oscuro/claro">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </li>
+
+            </ul>
+        </div>
+    </nav>
+
+    <br />
+    <main>
+        <div class="card-container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin: 0; color: #90caf9;">Control de Usuarios</h2>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalAgregarUsuario">
+                    <i class="fa fa-plus"></i> Agregar Usuario
+                </button>
+            </div>
+
+            <input type="text" class="form-control mb-4" id="searchUsuarios" placeholder="🔍 Buscar usuario...">
+
+            <div class="table-container">
+                <table class="table table-hover" id="tablaUsuarios">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Apellido</th>
+                            <th>Correo</th>
+                            <th>Usuario</th> <!-- agregado -->
+                            <th>Password</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bodyUsuarios">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Modal para Editar -->
+        <div class="modal fade" id="modalEditarUsuario" tabindex="-1" aria-labelledby="modalEditarUsuarioLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form id="formEditarUsuario">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="modalEditarUsuarioLabel">Editar Usuario</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="editUsuarioID" name="UsuarioID" />
+
+                            <div class="mb-3">
+                                <label for="editNombre" class="form-label">Nombre</label>
+                                <input type="text" class="form-control" id="editNombre" name="Nombre" placeholder="Nombre" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editApellido" class="form-label">Apellido</label>
+                                <input type="text" class="form-control" id="editApellido" name="Apellido" placeholder="Apellido" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editCorreo" class="form-label">Correo</label>
+                                <input type="email" class="form-control" id="editCorreo" name="Correo" placeholder="Correo electrónico" />
+                            </div>
+
+                            <!-- campo "Usuario" restaurado -->
+                            <div class="mb-3">
+                                <label for="editUsuario1" class="form-label">Usuario</label>
+                                <input type="text" class="form-control" id="editUsuario1" name="Usuario1" placeholder="Nombre de usuario" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editRol" class="form-label">Rol</label>
+                                <select class="form-select" id="editRol" name="Rol">
+                                    <option value="true">Admin</option>
+                                    <option value="false">Empleado</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="editEstado" class="form-label">Estado</label>
+                                <select class="form-select" id="editEstado" name="Estado">
+                                    <option value="true">Activo</option>
+                                    <option value="false">Inactivo</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-success">Guardar cambios</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Modal Agregar Usuario -->
+        <div class="modal fade" id="modalAgregarUsuario" tabindex="-1" aria-labelledby="modalAgregarUsuarioLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form id="formAgregarUsuario">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="modalAgregarUsuarioLabel">Agregar Nuevo Usuario</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label for="nombre" class="form-label">Nombre</label>
+                                <input type="text" id="nombre" name="Nombre" class="form-control" required autocomplete="off" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="apellido" class="form-label">Apellido</label>
+                                <input type="text" id="apellido" name="Apellido" class="form-control" required autocomplete="off" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="correo" class="form-label">Correo</label>
+                                <input type="email" id="correo" name="Correo" class="form-control" required autocomplete="off" />
+                            </div>
+
+                            <!-- campo "Usuario" restaurado -->
+                            <div class="mb-3">
+                                <label for="usuario1" class="form-label">Usuario</label>
+                                <input type="text" id="usuario1" name="Usuario1" class="form-control" autocomplete="off" placeholder="Opcional: nombre de usuario" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Contraseña</label>
+                                <input type="password" id="password" name="Password" class="form-control" required autocomplete="off" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="rol" class="form-label">Rol</label>
+                                <select class="form-select" id="rol" name="Rol" required>
+                                    <option value="true">Admin</option>
+                                    <option value="false">Empleado</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="estado" class="form-label">Estado</label>
+                                <select id="estado" name="Estado" class="form-select" required>
+                                    <option value="true">Activo</option>
+                                    <option value="false">Inactivo</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-success">Guardar</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+
+    </main>
+    @section Scripts {
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+        <script>
+    $(document).ready(function () {
+        cargarUsuarios();
+
+        // Evento: Clic en botón Editar
+        $(document).on("click", ".btn-editar", function () {
+            const usuarioID = $(this).data("id");
+            abrirModalEditarUsuarioAjax(usuarioID);
+        });
+
+        // Evento: Clic en botón Eliminar
+        $(document).on("click", ".btn-eliminar", function () {
+            const usuarioID = $(this).data("id");
+            eliminarUsuarioPorID(usuarioID);
+        });
+
+        // Evento: Guardar cambios en modal editar
+        $("#formEditarUsuario").submit(function (e) {
+            e.preventDefault();
+            let formData = $(this).serialize();
+
+            Swal.fire({
+                title: '¿Deseas guardar los cambios?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Sí, guardar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("ActualizarUsuario", "Reportes")',
+                        method: 'POST',
+                        data: formData,
+                        success: function (res) {
+                            if (res.success) {
+                                Swal.fire('¡Editado!', 'El usuario fue actualizado con éxito.', 'success');
+                                $("#modalEditarUsuario").modal("hide");
+                                cargarUsuarios();
+                            } else {
+                                Swal.fire('Error', res.message, 'error');
+                            }
+                        },
+                        error: function () {
+                            Swal.fire('Error', 'Ocurrió un error al actualizar el usuario.', 'error');
+                        }
+                    });
+                }
+            });
+        });
+
+        // Evento: Guardar nuevo usuario
+        $("#formAgregarUsuario").submit(function (e) {
+            e.preventDefault();
+            let formData = $(this).serialize();
+
+            Swal.fire({
+                title: '¿Deseas agregar este usuario?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Sí, agregar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("AgregarUsuario", "Reportes")',
+                        method: 'POST',
+                        data: formData,
+                        success: function (response) {
+                            if (response.success) {
+                                Swal.fire('¡Agregado!', 'Usuario agregado correctamente.', 'success');
+                                $("#modalAgregarUsuario").modal('hide');
+                                cargarUsuarios();
+                                $("#formAgregarUsuario")[0].reset();
+                            } else {
+                                // si devuelve detalles de ModelState, mostrarlos en consola para depuración
+                                console.log(response);
+                                Swal.fire('Error', response.message, 'error');
+                            }
+                        },
+                        error: function () {
+                            Swal.fire('Error', 'Ocurrió un error al agregar el usuario.', 'error');
+                        }
+                    });
+                }
+            });
+        });
+
+    }); // <- CIERRE de $(document).ready
+
+    // Función AJAX para obtener usuario por ID y abrir modal
+    function abrirModalEditarUsuarioAjax(usuarioID) {
+        $.ajax({
+            url: '@Url.Action("ObtenerUsuarioPorID", "Reportes")',
+            method: 'GET',
+            data: { id: usuarioID },
+            success: function (usuario) {
+                    if (usuario) {
+                    $("#editUsuarioID").val(usuario.UsuarioID);
+                    $("#editNombre").val(usuario.Nombre);
+                    $("#editApellido").val(usuario.Apellido);
+                    $("#editCorreo").val(usuario.Correo);
+                    $("#editUsuario1").val(usuario.Usuario1 || ""); // ahora poblamos Usuario
+                    $("#editRol").val(usuario.Rol ? "true" : "false");
+                    $("#editEstado").val(usuario.Estado ? "true" : "false");
+                    $("#modalEditarUsuario").modal("show");
+                } else {
+                    alert("Usuario no encontrado.");
+                }
+            },
+            error: function () {
+                alert("Error al obtener datos del usuario.");
+            }
+        });
+    }
+
+    function eliminarUsuarioPorID(usuarioID) {
+        Swal.fire({
+            title: '¿Estás seguro?',
+            text: "Esta acción eliminará el usuario permanentemente.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: '@Url.Action("EliminarUsuario", "Reportes")',
+                    method: 'POST',
+                    data: { id: usuarioID },
+                    success: function (res) {
+                        if (res.success) {
+                            Swal.fire('¡Eliminado!', 'El usuario fue eliminado correctamente.', 'success');
+                            cargarUsuarios();
+                        } else {
+                            Swal.fire('Error', res.message || 'No se pudo eliminar el usuario.', 'error');
+                        }
+                    },
+                    error: function () {
+                        Swal.fire('Error', 'Ocurrió un error en el servidor.', 'error');
+                    }
+                });
+            }
+        });
+    }
+
+    function cargarUsuarios() {
+        $.ajax({
+            url: '@Url.Action("ObtenerUsuarios", "Reportes")',
+            method: 'GET',
+            success: function (usuarios) {
+                let tbody = $("#bodyUsuarios");
+                tbody.empty();
+
+                usuarios.forEach(function (user) {
+                    let rolTexto = user.Rol == true || user.Rol == 1 ? "Admin" : "Empleado";
+                    let estadoTexto = user.Estado == true || user.Estado == 1 ? "Activo" : "Inactivo";
+
+                    let fila = `<tr>
+                        <td>${user.Nombre}</td>
+                        <td>${user.Apellido}</td>
+                        <td>${user.Correo}</td>
+                        <td>${user.Usuario1 || ""}</td> <!-- mostramos Usuario -->
+                        <td>
+                            <span class="password-mask">*****</span>
+                            <i class="fa fa-eye password-toggle" style="cursor:pointer; margin-left: 5px;" title="Mostrar/Ocultar contraseña" data-password="${user.Password}"></i>
+                        </td>
+                        <td>${rolTexto}</td>
+                        <td>${estadoTexto}</td>
+                        <td>
+                            <button class="btn btn-warning btn-sm btn-editar" data-id="${user.UsuarioID}">
+                                <i class="fa fa-edit"></i> Editar
+                            </button>
+                            <button class="btn btn-danger btn-sm btn-eliminar" data-id="${user.UsuarioID}">
+                                <i class="fa fa-trash"></i> Eliminar
+                            </button>
+                        </td>
+                    </tr>`;
+
+                    tbody.append(fila);
+                });
+
+                $(".password-toggle").off("click").on("click", function () {
+                    let icon = $(this);
+                    let passwordSpan = icon.prev(".password-mask");
+                    if (passwordSpan.text() === "*****") {
+                        passwordSpan.text(icon.data("password"));
+                        icon.removeClass("fa-eye").addClass("fa-eye-slash");
+                    } else {
+                        passwordSpan.text("*****");
+                        icon.removeClass("fa-eye-slash").addClass("fa-eye");
+                    }
+                });
+            },
+            error: function () {
+                alert("Error cargando usuarios");
+            }
+        });
+    }
+        </script>
+
+    }
+
+</body>
+</html>

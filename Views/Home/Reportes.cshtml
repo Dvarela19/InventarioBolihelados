@@ -1,0 +1,103 @@
+﻿@{
+    ViewBag.Title = "Panel de Reportes";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bolihelados Oasis - Panel de Reportes</title>
+    <link rel="stylesheet" href="~/Content/CSS/Reportes.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="icon" type="image/x-icon" href="~/Images/ico-Oasis.ico" />
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <h1 style="font-size: 3rem; color: #0066cc; text-align: center; margin: 20px 0; font-family: 'Arial', sans-serif; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);">
+                Bolihelados Oasis
+            </h1>
+
+            <div class="menu-toggle" id="mobile-menu">
+                <i class="fas fa-bars"></i>
+            </div>
+
+            <ul id="nav-menu">
+                <li class="@(Request.RawUrl.Contains("Gerente") ? "active" : "")">
+                    <a href="@Url.Action("Gerente", "Gerente")">
+                        <i class="fa-solid fa-house"></i> Inicio
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("Insumos") ? "active" : "")">
+                    <a href="@Url.Action("EntradaInsumos", "Home")">
+                        <i class="fa-solid fa-truck-arrow-right"></i> Insumos
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("Sabores") ? "active" : "")">
+                    <a href="@Url.Action("Sabores", "Home")">
+                        <i class="fa-solid fa-ice-cream"></i> Producto
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("Cliente") ? "active" : "")">
+                    <a href="@Url.Action("Cliente", "Cliente")">
+                        <i class="fa-solid fa-users" style="margin-right: 10px;"></i> Cliente
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("Pedidos") ? "active" : "")">
+                    <a href="@Url.Action("NuevoPedido", "Cliente")">
+                        <i class="fas fa-truck" style="margin-right: 10px;"></i>Pedidos
+                    </a>
+                </li>
+
+
+                <li class="@(Request.RawUrl.Contains("Reportes") ? "active" : "")">
+                    <a href="@Url.Action("Reportes", "Home")">
+                        <i class="fas fa-chart-line"></i> Reportes
+                    </a>
+                </li>
+                <li style="display:flex;align-items:center;">
+                    <button id="btnToggleModo" onclick="toggleModo()" title="Cambiar modo oscuro/claro">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </li>
+
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container reportes-wrapper">
+            <h2 class="text-center titulo-panel">📊 Panel de Reportes del Sistema</h2>
+
+            <div class="report-grid grid-2x2">
+                <a class="report-card" href="@Url.Action("HistorialInventario", "Reportes")">
+                    <div class="icon-circle"><i class="fas fa-clipboard-list"></i></div>
+                    <h3>Historial de Inventario</h3>
+                    <p>Registros de insumos y fechas clave.</p>
+                </a>
+
+                <a class="report-card" href="@Url.Action("InventarioPaquetes", "Reportes")">
+                    <div class="icon-circle"><i class="fas fa-boxes"></i></div>
+                    <h3>Inventario de Paquetes</h3>
+                    <p>Producción y stock de sabores.</p>
+                </a>
+
+                <a class="report-card" href="@Url.Action("HistorialInsumos", "Reportes")">
+                    <div class="icon-circle"><i class="fas fa-flask"></i></div>
+                    <h3>Historial de Insumos</h3>
+                    <p>Detalle de insumos y vencimientos.</p>
+                </a>
+
+                <a class="report-card" href="@Url.Action("Usuario", "Reportes")">
+                    <div class="icon-circle"><i class="fas fa-users"></i></div>
+                    <h3>Gestión de Usuarios</h3>
+                    <p>Administración de cuentas y roles.</p>
+                </a>
+            </div>
+        </div>
+
+
+    </main>
+</body>
+</html>

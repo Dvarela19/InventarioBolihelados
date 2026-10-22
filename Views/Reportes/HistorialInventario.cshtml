@@ -1,0 +1,442 @@
+﻿@{
+    ViewBag.Title = "HistorialInsumos";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolihelados Oasis</title>
+
+    <link rel="stylesheet" href="~/Content/CSS/InventarioH.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <h1 style="font-size: 3rem; color: #0066cc; text-align: center; margin: 20px 0;">
+                Bolihelados Oasis
+            </h1>
+
+            <ul id="nav-menu">
+                <li class="@(Request.RawUrl.Contains("HistorialInventario") ? "active" : "")">
+                    <a href="@Url.Action("HistorialInventario", "Reportes")">
+                        <i class="fa-solid fa-house" style="margin-right: 10px;"></i> Inventario
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("InventarioPaquetes") ? "active" : "")">
+                    <a href="@Url.Action("InventarioPaquetes", "Reportes")">
+                        <i class="fa-solid fa-truck-arrow-right" style="margin-right: 10px;"></i> Historial
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("HistorialInsumos") ? "active" : "")">
+                    <a href="@Url.Action("HistorialInsumos", "Reportes")">
+                        <i class="fa-solid fa-truck-arrow-right" style="margin-right: 10px;"></i> Ver Insumos
+                    </a>
+                </li>
+                <li class="@(Request.RawUrl.Contains("Usuario") ? "active" : "")">
+                    <a href="@Url.Action("Usuario", "Reportes")">
+                        <i class="fa fa-user"></i> Usuarios
+                    </a>
+                </li>
+                <li>
+                    <a href="@Url.Action("Reportes", "Home")">
+                        <i class="fas fa-chart-line"></i> Reportes
+                    </a>
+                </li>
+                <li style="display:flex;align-items:center;">
+                    <button id="btnToggleModo" onclick="toggleModo()" title="Cambiar modo oscuro/claro">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+
+        <!--------------------------------------------->
+        <!--    TABLA HISTORIAL INVENTARIO           -->
+        <!--------------------------------------------->
+        <div class="card-container">
+
+            <div class="card">
+                <h2>Historial de Inventario (Insumos Utilizados)</h2>
+
+                <table class="table table-striped" id="tablaHistorial">
+                    <thead>
+                        <tr>
+                            <th>Nombre Insumo</th>
+                            <th>Cantidad Descontada</th>
+                            <th>Unidad</th>
+                            <th>Fecha Ingreso</th>
+                            <th>Fecha Descuento</th>
+                            <th>Fecha Vencimiento</th>
+                            <th>Fecha Agotado</th>
+                        </tr>
+
+                        <!-- FILTROS -->
+                        <tr class="filter-header">
+                            <th><select id="f0"></select></th>
+                            <th><select id="f1"></select></th>
+                            <th><select id="f2"></select></th>
+                            <th><select id="f3"></select></th>
+                            <th><select id="f4"></select></th>
+                            <th><select id="f5"></select></th>
+                            <th><select id="f6"></select></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <div class="botones-descarga">
+                    <button id="btnDescargarExcel" class="btn btn-success btn-icon"><i class="fa-solid fa-file-excel"></i></button>
+                    <button id="btnDescargarPDF" class="btn btn-danger btn-icon"><i class="fa-solid fa-file-pdf"></i></button>
+                </div>
+            </div>
+
+            <!--------------------------------------------->
+            <!--           TABLA PRODUCTOS                -->
+            <!--------------------------------------------->
+            <div class="card" style="margin-top: 40px;">
+                <h2>Catálogo de Productos</h2>
+
+                <table class="table table-striped" id="tablaProductos">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Stock Actual</th>
+                        </tr>
+
+                        <!-- FILTROS -->
+                        <tr class="filter-header">
+                            <th><select id="p0"></select></th>
+                            <th><select id="p1"></select></th>
+                            <th><select id="p2"></select></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <div class="botones-descarga2">
+                    <button id="btnDescargarExcel2" class="btn btn-success btn-icon"><i class="fa-solid fa-file-excel"></i></button>
+                    <button id="btnDescargarPDF2" class="btn btn-danger btn-icon"><i class="fa-solid fa-file-pdf"></i></button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+
+    @section scripts {
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+        <!-- Añadido moment para formateo seguro -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/locale/es.min.js"></script>
+
+        <script>
+moment.locale('es');
+
+$(document).ready(function () {
+    cargarDatos();
+    cargarProductos();
+});
+
+// Formatea fecha de forma segura, devuelve "" si no es válida o es DateTime.MinValue
+function formatDate(value) {
+    if (value === null || value === undefined || value === "") return "";
+
+    // número => milisegundos epoch (si lo usas así)
+    if (typeof value === 'number') {
+        const m = moment(value);
+        return (m.isValid() && m.year() > 1900) ? m.format("DD/MM/YYYY") : "";
+    }
+
+    // string: manejar /Date(123...)/, ISO y otros
+    if (typeof value === 'string') {
+        // /Date(123456789)/
+        const msMatch = value.match(/^\/Date\((-?\d+)\)\/$/);
+        if (msMatch) {
+            const ms = parseInt(msMatch[1], 10);
+            const m = moment(ms);
+            return (m.isValid() && m.year() > 1900) ? m.format("DD/MM/YYYY") : "";
+        }
+
+        // ISO estricto
+        let m = moment(value, moment.ISO_8601, true);
+        if (!m.isValid()) {
+            // fallback relajado
+            m = moment(value);
+        }
+        return (m.isValid() && m.year() > 1900) ? m.format("DD/MM/YYYY") : "";
+    }
+
+    // objeto Date
+    if (Object.prototype.toString.call(value) === '[object Date]') {
+        const m = moment(value);
+        return (m.isValid() && m.year() > 1900) ? m.format("DD/MM/YYYY") : "";
+    }
+
+    return "";
+}
+
+/* ===========================================
+   ACTIVAR FILTROS DINÁMICOS (CASCADA)
+=========================================== */
+function activarFiltrosTabla(idTabla, prefix) {
+    if ($.fn.DataTable.isDataTable('#' + idTabla)) {
+        $('#' + idTabla).DataTable().destroy();
+        $('#' + idTabla + ' thead .filter-header select').empty();
+    }
+
+    let tabla = $("#" + idTabla).DataTable({
+        orderCellsTop: true,
+        fixedHeader: true,
+        pageLength: 25,
+        lengthChange: false,
+        paging: true,
+        language: {
+            url: "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+        }
+    });
+
+    function escapeRegex(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    tabla.columns().every(function (index) {
+        let select = $("#" + prefix + index);
+        select.empty().append($('<option>').val('').text('Todos'));
+
+        let nodes = tabla.rows().nodes().toArray();
+        let values = new Set();
+        nodes.forEach(function (row) {
+            let text = $(row).find('td').eq(index).text().trim();
+            if (text !== '') values.add(text);
+        });
+
+        Array.from(values).sort().forEach(function (v) {
+            select.append($('<option>').val(v).text(v));
+        });
+
+        select.off('change.filter').on('change.filter', function () {
+            let val = $(this).val();
+            if (!val) {
+                tabla.column(index).search('').draw();
+            } else {
+                tabla.column(index).search('^' + escapeRegex(val) + '$', true, false).draw();
+            }
+        });
+    });
+
+    tabla.on('draw', function () {
+        let rows = tabla.rows({ search: 'applied' }).nodes().toArray();
+
+        tabla.columns().every(function (index) {
+            let select = $("#" + prefix + index);
+            let current = select.val();
+
+            let optionsSet = new Set();
+            rows.forEach(function (row) {
+                let text = $(row).find('td').eq(index).text().trim();
+                if (text !== '') optionsSet.add(text);
+            });
+
+            select.empty().append($('<option>').val('').text('Todos'));
+            Array.from(optionsSet).sort().forEach(function (v) {
+                select.append($('<option>').val(v).text(v));
+            });
+
+            if (current && optionsSet.has(current)) {
+                select.val(current);
+            } else {
+                if (current && !optionsSet.has(current)) select.val('');
+            }
+        });
+    });
+
+    tabla.draw();
+}
+
+/* =======================
+   CARGAR HISTORIAL
+======================= */
+// Modificado: parsear y mostrar fecha + hora; mostrar 0 correctamente
+function cargarDatos() {
+    $.get('@Url.Action("ObtenerInventario", "Reportes")', function (data) {
+
+        console.log("ObtenerInventario response:", data); // inspecciona en DevTools
+
+        let html = "";
+        data.forEach(i => {
+            // esperamos formato "yyyy-MM-dd HH:mm:ss" desde el servidor
+            const fi = i.FechaIngreso ? moment(i.FechaIngreso, "YYYY-MM-DD HH:mm:ss").isValid()
+                ? moment(i.FechaIngreso, "YYYY-MM-DD HH:mm:ss").format("DD/MM/YYYY HH:mm")
+                : moment(i.FechaIngreso).format("DD/MM/YYYY HH:mm")
+                : "";
+
+            const fd = i.FechaDescuento ? moment(i.FechaDescuento, "YYYY-MM-DD HH:mm:ss").isValid()
+                ? moment(i.FechaDescuento, "YYYY-MM-DD HH:mm:ss").format("DD/MM/YYYY HH:mm")
+                : moment(i.FechaDescuento).format("DD/MM/YYYY HH:mm")
+                : "";
+
+            const fv = i.FechaVencimiento ? moment(i.FechaVencimiento, "YYYY-MM-DD HH:mm:ss").isValid()
+                ? moment(i.FechaVencimiento, "YYYY-MM-DD HH:mm:ss").format("DD/MM/YYYY")
+                : moment(i.FechaVencimiento).format("DD/MM/YYYY")
+                : "";
+
+
+
+            const fa = i.FechaAgotado ? moment(i.FechaAgotado, "YYYY-MM-DD HH:mm:ss").isValid()
+                ? moment(i.FechaAgotado, "YYYY-MM-DD HH:mm:ss").format("DD/MM/YYYY HH:mm")
+                : moment(i.FechaAgotado).format("DD/MM/YYYY HH:mm")
+                : "";
+
+            // Mostrar 0 correctamente: comprobar null/undefined en vez de usar ||
+            const cantidad = (i.CantidadDescontada != null) ? i.CantidadDescontada : "";
+
+            html += `
+            <tr>
+                <td>${i.NombreInsumo || ""}</td>
+                <td>${cantidad}</td>
+                <td>${i.Unidad || ""}</td>
+                <td>${fi}</td>
+                <td>${fd}</td>
+                <td>${fv}</td>
+                <td>${fa}</td>
+            </tr>`;
+        });
+
+        $("#tablaHistorial tbody").html(html);
+
+        activarFiltrosTabla("tablaHistorial", "f");
+    }).fail(function (xhr, status, err) {
+        console.error("Error GET ObtenerInventario:", status, err);
+    });
+}/* =======================
+   DESCARGAR HISTORIAL (EXCEL / PDF)
+======================= */
+$("#btnDescargarExcel").off("click").on("click", function () {
+    let filas = obtenerFilasFiltradas("tablaHistorial");
+
+    $.ajax({
+        url: '@Url.Action("DescargarExcelFiltrado", "Reportes")',
+        type: 'POST',
+        data: JSON.stringify(filas),
+        contentType: "application/json",
+        xhrFields: { responseType: 'blob' },
+        success: function (blob) {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "Historial_Inventario.xlsx";
+            a.click();
+        }
+    });
+});
+
+
+
+$("#btnDescargarPDF").click(function () {
+    let filas = obtenerFilasFiltradasP("tablaProductos");
+
+    $.ajax({
+        url: '@Url.Action("DescargarPDFFiltrado", "Reportes")',
+        type: 'POST',
+        data: JSON.stringify(filas),
+        contentType: "application/json",
+        xhrFields: { responseType: 'blob' },
+        success: function (blob) {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "Catalogo_Productos_" + new Date().toLocaleDateString().replace(/\//g, "-") + ".pdf";
+            a.click();
+        }
+    });
+});
+/* =======================
+   CARGAR PRODUCTOS
+======================= */
+function cargarProductos() {
+    $.get('@Url.Action("ObtenerProductos", "Reportes")', function (data) {
+
+        let html = "";
+        data.forEach(p => {
+            html += `
+            <tr>
+                <td>${p.Nombre}</td>
+                <td>${p.Descripcion}</td>
+                <td>${p.StockActual}</td>
+            </tr>`;
+        });
+
+        $("#tablaProductos tbody").html(html);
+
+        activarFiltrosTabla("tablaProductos", "p");
+    });
+}
+            function obtenerFilasFiltradas(idTabla) {
+                let filas = [];
+                let tabla = $("#" + idTabla).DataTable();
+
+                tabla.rows({ search: 'applied' }).nodes().each(function (row) {
+                    let fila = [];
+                    $(row).find('td').each(function () {
+                        fila.push($(this).text().trim());
+                    });
+                    filas.push(fila);
+                });
+
+                return filas;
+            }
+
+/* =======================
+   DESCARGAR PRODUCTOS (EXCEL / PDF)
+======================= */
+$("#btnDescargarExcel2").click(function () {
+    let filas = obtenerFilasFiltradasP("tablaProductos");
+
+    $.ajax({
+        url: '@Url.Action("DescargarProductosExcel", "Reportes")',
+        type: 'POST',
+        data: JSON.stringify(filas),
+        contentType: "application/json",
+        xhrFields: { responseType: 'blob' },
+        success: function (blob) {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "Catalogo_Productos_" + new Date().toLocaleDateString().replace(/\//g, "-") + ".xlsx";
+            a.click();
+        }
+    });
+});
+
+$("#btnDescargarPDF2").click(function () {
+    let filas = obtenerFilasFiltradasP("tablaProductos");
+
+    $.ajax({
+        url: '@Url.Action("DescargarProductosPDF", "Reportes")',
+        type: 'POST',
+        data: JSON.stringify(filas),
+        contentType: "application/json",
+        xhrFields: { responseType: 'blob' },
+        success: function (blob) {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "Catalogo_Productos_" + new Date().toLocaleDateString().replace(/\//g, "-") + ".pdf";
+            a.click();
+        }
+    });
+});
+        </script>
+    }
+</body>
+</html>

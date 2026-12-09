@@ -321,7 +321,7 @@
     </Content>
     <None Include=".editorconfig" />
     <Content Include="connectionStrings.config" />
-    <Content Include="connectionStrings.example.config.config" />
+    <Content Include="connectionStrings.example.config" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
     <Content Include="Scripts\jquery-3.7.0.min.js" />

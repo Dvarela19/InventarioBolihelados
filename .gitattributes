@@ -1,0 +1,4 @@
+# Bibliotecas de terceros (jQuery, Bootstrap, Modernizr):
+# no cuentan en las estadísticas de lenguajes de GitHub
+Scripts/** linguist-vendored
+Content/bootstrap* linguist-vendored

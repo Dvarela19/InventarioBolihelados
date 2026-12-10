@@ -10,7 +10,15 @@ Sistema web para controlar el inventario, la producción y los pedidos de **Boli
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-CC2927?logo=microsoftsqlserver&logoColor=white)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap%205-7952B3?logo=bootstrap&logoColor=white)
 
-<!-- Capturas: guarda imágenes en docs/ y enlázalas aquí, por ejemplo: ![Panel del gerente](docs/gerente.png) -->
+## Capturas
+
+<sub>Con datos de demostración ficticios.</sub>
+
+| Panel del gerente, con alertas de insumos | Productos y sabores |
+|---|---|
+| ![Panel del gerente con la tabla de productos y una alerta de insumo crítico](docs/panel-gerente.png) | ![Gestión de productos con la lista de sabores y su stock](docs/productos.png) |
+| **Pedidos de clientes** | **Reportes con exportación a Excel y PDF** |
+| ![Registro de pedidos y tabla de pedidos pendientes y completados](docs/pedidos.png) | ![Inventario de paquetes e historial de entregas con botones de Excel y PDF](docs/reportes.png) |
 
 ## Funcionalidades
 

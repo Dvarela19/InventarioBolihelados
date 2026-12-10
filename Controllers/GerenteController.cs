@@ -3,6 +3,7 @@ using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
 using Tesis_Dylan.Models;
+using Tesis_Dylan.Filters;
 
 namespace Tesis_Dylan.Controllers
 {
@@ -11,6 +12,7 @@ namespace Tesis_Dylan.Controllers
         private DB_OasisEntities db = new DB_OasisEntities();
 
         // GET: Gerente
+        [Gerente]
         public ActionResult Gerente()
         {
             return View();

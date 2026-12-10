@@ -5,6 +5,7 @@ using System.Linq;
 using System.Web;
 using System.Web.Mvc;
 using Tesis_Dylan.Models;
+using Tesis_Dylan.Filters;
 
 namespace Tesis_Dylan.Controllers
 {
@@ -18,6 +19,7 @@ namespace Tesis_Dylan.Controllers
             var clientes = db.Clientes.ToList();
             return View(clientes);
         }
+        [Gerente]
         public ActionResult Cliente()
         {
             return View();
@@ -26,6 +28,7 @@ namespace Tesis_Dylan.Controllers
         {
             return View();
         }
+        [Gerente]
         public ActionResult NuevoPedido()
         {
             return View();

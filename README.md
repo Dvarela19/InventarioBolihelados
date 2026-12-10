@@ -34,8 +34,10 @@ Sistema web para controlar el inventario, la producción y los pedidos de **Boli
 
 ## Detalles técnicos
 
-- Contraseñas guardadas con **hash PBKDF2** y sal aleatoria (`PasswordHelper.cs`).
-- **Tokens antifalsificación** también en las peticiones AJAX/JSON (`Filters/ValidateJsonAntiForgeryTokenAttribute.cs`).
+- **Toda la aplicación exige sesión iniciada** (Forms Authentication con un filtro `Authorize` global); solo el inicio de sesión, el registro y la página de ayuda para restablecer la contraseña son públicos.
+- **Control por rol:** las funciones de gerente (usuarios y reportes del gerente) se protegen con un filtro propio (`Filters/GerenteAttribute.cs`).
+- **Las cuentas nuevas quedan inactivas** hasta que un gerente las activa, y solo el gerente puede restablecer contraseñas.
+- Contraseñas guardadas con **hash PBKDF2** y sal aleatoria, comparadas en tiempo constante (`PasswordHelper.cs`).
 - **Bloqueo temporal** de 15 minutos tras varios intentos fallidos de inicio de sesión.
 - La cadena de conexión vive en un archivo aparte que no se sube al repositorio.
 
@@ -46,7 +48,11 @@ Sistema web para controlar el inventario, la producción y los pedidos de **Boli
 1. Crea una base de datos llamada `DB_Oasis` y ejecuta `Database/DB_Oasis_schema.sql` (el script empieza con `USE [DB_Oasis]`).
 2. Copia `connectionStrings.example.config` como `connectionStrings.config` y cambia `TU_SERVIDOR\TU_INSTANCIA` por tu instancia, por ejemplo `.\SQLEXPRESS`.
 3. Abre `Tesis_Dylan.sln`, restaura los paquetes NuGet y ejecuta con IIS Express (F5).
-4. Crea una cuenta desde la pantalla de registro. Las cuentas nuevas son de empleado; para tener un gerente, cambia `Rol` a `1` en la tabla `Usuario`.
+4. Crea una cuenta desde la pantalla de registro. Las cuentas nuevas son de empleado y quedan inactivas; para el primer gerente, ejecuta en SQL Server:
+   ```sql
+   UPDATE Usuario SET Rol = 1, Estado = 1 WHERE Correo = 'tu-correo@ejemplo.com';
+   ```
+   A partir de ahí, ese gerente activa al resto de cuentas desde **Usuarios**.
 
 ## Estructura
 
@@ -54,7 +60,7 @@ Sistema web para controlar el inventario, la producción y los pedidos de **Boli
 Controllers/   Lógica de cada módulo (inicio de sesión, clientes, producción, reportes...)
 Models/        Modelo de Entity Framework (DB_Oasis.edmx) y entidades
 Views/         Vistas Razor por rol
-Filters/       Validación antifalsificación para peticiones JSON
+Filters/       Filtro de rol de gerente
 Database/      Script de creación de la base de datos
 PasswordHelper.cs  Hash y verificación de contraseñas
 ```

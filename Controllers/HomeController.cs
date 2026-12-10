@@ -8,6 +8,7 @@ using System.Web.Security;
 using Tesis_Dylan.Helpers;
 using Tesis_Dylan.Models;
 using System.Web.Helpers;
+using Tesis_Dylan.Filters;
 
 namespace Tesis_Dylan.Controllers
 {
@@ -19,6 +20,7 @@ namespace Tesis_Dylan.Controllers
         private const int MaxLoginAttempts = 5;
         private const int LockoutMinutes = 15;
 
+        [AllowAnonymous]
         public ActionResult Index()
         {
             ViewBag.Title = "Iniciar Sesión - Oasis";
@@ -26,6 +28,7 @@ namespace Tesis_Dylan.Controllers
         }
 
         // GET: /Home/Register
+        [AllowAnonymous]
         [HttpGet]
         public ActionResult Register()
         {
@@ -34,6 +37,7 @@ namespace Tesis_Dylan.Controllers
         }
 
         // POST: /Home/Register
+        [AllowAnonymous]
         [HttpPost]
         public JsonResult Register(string nombre, string apellido, string correo, string usuario, string password)
         {
@@ -72,13 +76,14 @@ namespace Tesis_Dylan.Controllers
                     Usuario1 = username,
                     Password = PasswordHelper.Hash(password),
                     Rol = false,
-                    Estado = true
+                    // Las cuentas nuevas quedan inactivas hasta que un gerente las active en Usuarios
+                    Estado = false
                 };
 
                 db.Usuarios.Add(nuevo);
                 db.SaveChanges();
 
-                return Json(new { success = true, message = "Usuario creado correctamente." });
+                return Json(new { success = true, message = "Cuenta creada. Un gerente debe activarla antes de que puedas iniciar sesión." });
             }
             catch (Exception ex)
             {
@@ -87,6 +92,7 @@ namespace Tesis_Dylan.Controllers
             }
         }
 
+        [AllowAnonymous]
         [HttpPost]
         public JsonResult Login(string email, string password)
         {
@@ -129,6 +135,7 @@ namespace Tesis_Dylan.Controllers
             }
         }
 
+        [AllowAnonymous]
         public ActionResult Logout()
         {
             FormsAuthentication.SignOut();
@@ -136,54 +143,30 @@ namespace Tesis_Dylan.Controllers
             return RedirectToAction("index", "Home");
         }
 
-        // --- Nuevo: Restablecer contraseña sin enviar correo ---
+        // --- Restablecer contraseña ---
+        // Cambiar la contraseña con solo conocer el correo permitía apoderarse de cualquier cuenta.
+        // Ahora el restablecimiento lo hace un gerente desde Usuarios (campo "Nueva contraseña").
+        [AllowAnonymous]
         [HttpGet]
         public ActionResult ForgotPasswordNoEmail()
         {
-            ViewBag.Title = "Restablecer contraseña (sin correo) - Oasis";
+            ViewBag.Title = "Restablecer contraseña - Oasis";
             return View();
         }
 
+        [AllowAnonymous]
         [HttpPost]
         public JsonResult ForgotPasswordNoEmail(string email, string newPassword)
         {
-            if (string.IsNullOrWhiteSpace(email))
-                return Json(new { success = false, message = "Introduce un correo válido." });
-
-            var resetKey = "reset_" + email.Trim().ToLowerInvariant();
-            if ((_loginCache.Get(resetKey) as int? ?? 0) >= 3)
-                return Json(new { success = false, message = "Demasiados intentos de restablecimiento. Intenta en 15 minutos." });
-
-            var usuario = db.Usuarios
-                .FirstOrDefault(u => u.Correo == email && u.Estado == true);
-
-            if (usuario == null)
+            return Json(new
             {
-                var intentos = (_loginCache.Get(resetKey) as int? ?? 0) + 1;
-                _loginCache.Set(resetKey, intentos, DateTimeOffset.UtcNow.AddMinutes(LockoutMinutes));
-                return Json(new { success = false, message = "No se encontró una cuenta con ese correo." });
-            }
-
-            if (string.IsNullOrWhiteSpace(newPassword))
-                return Json(new { success = false, message = "La nueva contraseña no puede estar vacía." });
-
-            usuario.Password = PasswordHelper.Hash(newPassword);
-
-            try
-            {
-                db.SaveChanges();
-                _loginCache.Remove(resetKey);
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Trace.TraceError("ForgotPasswordNoEmail error: " + ex);
-                return Json(new { success = false, message = "Error al guardar. Intenta de nuevo." });
-            }
-
-            return Json(new { success = true, message = "Contraseña actualizada correctamente." });
+                success = false,
+                message = "Por seguridad, pide a un gerente que restablezca tu contraseña desde la sección Usuarios."
+            });
         }
-        // --- Fin: Restablecer contraseña sin enviar correo ---
+        // --- Fin: Restablecer contraseña ---
 
+        [Gerente]
         public ActionResult Reportes()
         {
             return View();
@@ -194,18 +177,21 @@ namespace Tesis_Dylan.Controllers
             return View();
         }
 
+        [Gerente]
         public ActionResult Sabores()
         {
             ViewBag.Sabores = db.Sabores.OrderBy(s => s.Nombre).ToList();
             return View();
         }
 
+        [Gerente]
         public ActionResult Pedidos()
         {
             return View();
         }
 
 
+        [Gerente]
         public ActionResult EntradaInsumos()
         {
             return View();

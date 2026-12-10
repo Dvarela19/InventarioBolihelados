@@ -12,6 +12,7 @@ using System.Web;
 using System.Web.Mvc;
 using Tesis_Dylan.Models;
 using ClosedXML.Excel;
+using Tesis_Dylan.Filters;
 
 namespace Tesis_Dylan.Controllers
 {
@@ -20,21 +21,25 @@ namespace Tesis_Dylan.Controllers
         private DB_OasisEntities db = new DB_OasisEntities();
 
         // GET: Reportes
+        [Gerente]
         public ActionResult HistorialInventario()
         {
             return View();
         }
 
+        [Gerente]
         public ActionResult InventarioPaquetes()
         {
             return View();
         }
 
+        [Gerente]
         public ActionResult HistorialInsumos()
         {
             return View();
         }
 
+        [Gerente]
         public ActionResult Usuario()
         {
             return View();
@@ -546,6 +551,7 @@ namespace Tesis_Dylan.Controllers
 
         #region Usuarios
 
+        [Gerente]
         public JsonResult ObtenerUsuarios()
         {
             var usuarios = db.Usuarios
@@ -564,6 +570,7 @@ namespace Tesis_Dylan.Controllers
             return Json(usuarios, JsonRequestBehavior.AllowGet);
         }
 
+        [Gerente]
         [HttpPost]
         public JsonResult AgregarUsuario(Usuario model)
         {
@@ -611,6 +618,12 @@ namespace Tesis_Dylan.Controllers
         }
 
         // Helper simple para generar un username base
+        // Acepta "true"/"false" (valores del formulario) y también "1"/"0"
+        private static bool EsVerdadero(string valor)
+        {
+            return valor == "1" || string.Equals(valor, "true", StringComparison.OrdinalIgnoreCase);
+        }
+
         private string GenerarUsuarioBase(string nombre, string apellido)
         {
             nombre = (nombre ?? "").Trim().ToLowerInvariant();
@@ -636,6 +649,7 @@ namespace Tesis_Dylan.Controllers
             return baseUser.Length > 20 ? baseUser.Substring(0, 20) : baseUser;
         }
 
+        [Gerente]
         [HttpPost]
         public JsonResult ActualizarUsuario(Usuario model)
         {
@@ -650,13 +664,18 @@ namespace Tesis_Dylan.Controllers
                 usuario.Correo = model.Correo;
 
                 // No tocar ni actualizar Usuario1 (campo de nombre de usuario) — se ignora intencionalmente
-                // Leer Rol y Estado como int desde el form
-                int rolForm = Convert.ToInt32(Request["Rol"]);
-                int estadoForm = Convert.ToInt32(Request["Estado"]);
+                // El formulario envía Rol y Estado como "true"/"false" (antes se convertían a int y fallaba)
+                usuario.Rol = EsVerdadero(Request["Rol"]);
+                usuario.Estado = EsVerdadero(Request["Estado"]);
 
-                // Convertir a bool
-                usuario.Rol = rolForm == 1;
-                usuario.Estado = estadoForm == 1;
+                // Restablecer contraseña: solo si el gerente escribe una nueva
+                var nuevaPassword = Request["NuevaPassword"];
+                if (!string.IsNullOrWhiteSpace(nuevaPassword))
+                {
+                    if (nuevaPassword.Length < 6)
+                        return Json(new { success = false, message = "La nueva contraseña debe tener al menos 6 caracteres." });
+                    usuario.Password = PasswordHelper.Hash(nuevaPassword);
+                }
 
                 db.SaveChanges();
                 return Json(new { success = true });
@@ -668,6 +687,7 @@ namespace Tesis_Dylan.Controllers
             }
         }
 
+        [Gerente]
         [HttpGet]
         public JsonResult ObtenerUsuarioPorID(int id)
         {
@@ -688,6 +708,7 @@ namespace Tesis_Dylan.Controllers
             return Json(usuario, JsonRequestBehavior.AllowGet);
         }
 
+        [Gerente]
         [HttpPost]
         public JsonResult EliminarUsuario(int id)
         {

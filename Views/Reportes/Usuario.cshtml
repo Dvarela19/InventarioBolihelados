@@ -141,6 +141,11 @@
                                     <option value="false">Inactivo</option>
                                 </select>
                             </div>
+
+                            <div class="mb-3">
+                                <label for="editNuevaPassword" class="form-label">Nueva contraseña (opcional)</label>
+                                <input type="password" class="form-control" id="editNuevaPassword" name="NuevaPassword" placeholder="Déjalo vacío para no cambiarla" autocomplete="new-password" minlength="6" />
+                            </div>
                         </div>
                         <div class="modal-footer">
                             <button type="submit" class="btn btn-success">Guardar cambios</button>
@@ -322,6 +327,7 @@
                     $("#editUsuario1").val(usuario.Usuario1 || ""); // ahora poblamos Usuario
                     $("#editRol").val(usuario.Rol ? "true" : "false");
                     $("#editEstado").val(usuario.Estado ? "true" : "false");
+                    $("#editNuevaPassword").val("");
                     $("#modalEditarUsuario").modal("show");
                 } else {
                     alert("Usuario no encontrado.");

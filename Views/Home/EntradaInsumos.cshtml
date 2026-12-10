@@ -257,8 +257,20 @@
                 });
             }
 
+            // Al abrir la página se llama varias veces casi a la vez (carga inicial y tras
+            // limpiar agotados y vencidos): solo se dibuja la respuesta de la última llamada.
+            var cargarInsumosSeq = 0;
+
             function cargarInsumos() {
+                var seq = ++cargarInsumosSeq;
                 $.get('@Url.Action("ListarInsumos", "Home")', function (data) {
+                    if (seq !== cargarInsumosSeq) return;
+
+                    // Destruir la DataTable ANTES de vaciar el tbody: destroy() vuelve a
+                    // insertar las filas que tenía guardadas y quedaban duplicadas.
+                    if ($.fn.DataTable.isDataTable('#tabla-insumos'))
+                        $('#tabla-insumos').DataTable().destroy();
+
                     var tbody = $('#tabla-insumos tbody');
                     tbody.empty();
                     var hoy = new Date();
@@ -300,10 +312,6 @@
 
                         return "";
                     }
-
-
-                    if ($.fn.DataTable.isDataTable('#tabla-insumos'))
-                        $('#tabla-insumos').DataTable().destroy();
 
                     data.forEach(function (insumo) {
                         var clase = "";

@@ -81,7 +81,6 @@
                             <th>Apellido</th>
                             <th>Correo</th>
                             <th>Usuario</th> <!-- agregado -->
-                            <th>Password</th>
                             <th>Rol</th>
                             <th>Estado</th>
                             <th>Acciones</th>
@@ -386,10 +385,6 @@
                         <td>${user.Apellido}</td>
                         <td>${user.Correo}</td>
                         <td>${user.Usuario1 || ""}</td> <!-- mostramos Usuario -->
-                        <td>
-                            <span class="password-mask">*****</span>
-                            <i class="fa fa-eye password-toggle" style="cursor:pointer; margin-left: 5px;" title="Mostrar/Ocultar contraseña" data-password="${user.Password}"></i>
-                        </td>
                         <td>${rolTexto}</td>
                         <td>${estadoTexto}</td>
                         <td>
@@ -403,18 +398,6 @@
                     </tr>`;
 
                     tbody.append(fila);
-                });
-
-                $(".password-toggle").off("click").on("click", function () {
-                    let icon = $(this);
-                    let passwordSpan = icon.prev(".password-mask");
-                    if (passwordSpan.text() === "*****") {
-                        passwordSpan.text(icon.data("password"));
-                        icon.removeClass("fa-eye").addClass("fa-eye-slash");
-                    } else {
-                        passwordSpan.text("*****");
-                        icon.removeClass("fa-eye-slash").addClass("fa-eye");
-                    }
                 });
             },
             error: function () {
